@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "size-loc": 43,
+    "size-deps-runtime": 1,
+    "size-deps-dev": 11,
+    "deadcode": 0,
+    "deps-map": 0,
+    "duplication": 0
+  }
+}

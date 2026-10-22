@@ -1,0 +1,22 @@
+{
+  "CLAUDE.md": "4fcbe61a74c2d2117b50a080c527c52e70db642bc4fc1838bd33becf52bb14e9",
+  "security/FORBIDDEN.md": "224db36114d9bf8878830f18f6416c9521f9e8c42b587f13f5938753c33ece28",
+  "security/semgrep/forbidden.yaml": "b21b06775765fa37272cbf5cbabd0f6074f61aa03a3f4fa42c13606ab003fde7",
+  "tsconfig.base.json": "2c3c0dd6c8da566dc02ae0f0ba0d78acf9e60ff79aef7bb96c9f0ab124f2b831",
+  "tsconfig.json": "fb23b6e5d0527a5dd6472d85ff704e3b8d843735f443cebf6c81f62332ffc5e6",
+  "eslint.config.js": "b9d7cfde6c35f83e9ffc8aee88f85fd83ce8b92b9ad621ebffc587d811a7bd94",
+  "knip.json": "61308b6e03f380b342eaa28507146006680d535fa9385b9966d10bf37164015e",
+  ".dependency-cruiser.cjs": "530ac33451a40a972990d6753e0f3caaf4317a6d8537a1de3e3229d2a2ed0653",
+  ".jscpd.json": "bda4bf921b596a8f1b55ca7b6f5d409c5722d0dd796e9b4f71ecc1fc62d43870",
+  "vitest.config.ts": "9bd8d79d1834dab5b463b9f80fed37a3ae700543070523b429a980e0e398f1b4",
+  ".claude/settings.json": "a3d51416f6386d940e749aec36f60205a68c8fd6a4cfba0908eca6ee9d7a7078",
+  "judge/judge.sh": "62a17fe42c551966766ee03ae3c2539894f929aaeb370ae47200fe67595521f7",
+  "judge/lib/run.mjs": "42097ed10971cf9e296eeca4404dd054842927cb95d5881b2970a9da0539003a",
+  "judge/lib/util.mjs": "350c8562faff792bab707739c742caea1ab73967c031731d32eae8d7fe3f14ac",
+  "judge/lib/core-steps.mjs": "72c0a6890976e2eff9f023534d0c95a28740bd1c359671b36fc19933c6ada8bb",
+  "judge/lib/verdict.mjs": "82ae36fdf10a17a18976c7ee1b882e2ae404baa7731d23e63aebed2b999d1b9f",
+  "judge/lib/guard.mjs": "c691634c1170deb47d17ed9a1e7f80fc70b611431933f99693384146f043c2ad",
+  "judge/lib/impact.mjs": "6e69000e34b89bcde2d6bda43fe9f4217135673f5a7ec3b438c5738ad5245d9b",
+  "judge/lib/map-render.mjs": "e56aaa5374bf48290cb9ee473c0faeb4578f614789e0357ae60ee9d6997ff0b1",
+  "judge/packs/ts-strict.mjs": "de3c91c5511b5e12033f837437f9404fe59e1e71fb73f7ac415b135469289ee8"
+}

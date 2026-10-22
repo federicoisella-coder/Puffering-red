@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+judge/out/
+VERDICT.md
+GARDEN.md
+.env
+.env.*
+!.env.example
+.conductor/settings.local.toml
+.claude/settings.local.json
+.DS_Store

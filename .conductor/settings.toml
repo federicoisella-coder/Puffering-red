@@ -1,0 +1,24 @@
+"$schema" = "https://conductor.build/schemas/settings.repo.schema.json"
+
+# Ogni workspace parte con i soli file tracciati da git: il setup li rende eseguibili.
+[scripts]
+setup = """
+npm ci
+./judge/judge.sh --tools
+"""
+run_mode = "concurrent"
+
+# Azioni nel menu Run. "judge" è il default: è il giudice esterno di ogni workspace.
+[scripts.run.judge]
+command = "./judge/judge.sh"
+default = true
+icon = "scale"
+
+[scripts.run.test-watch]
+command = "npx vitest"
+icon = "test-tube"
+
+[scripts.run.dev]
+command = "PORT=$CONDUCTOR_PORT npx tsx src/app/main.ts"
+available_in = [ "local" ]
+icon = "play"

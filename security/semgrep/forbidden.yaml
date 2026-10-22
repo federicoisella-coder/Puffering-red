@@ -1,0 +1,98 @@
+# Regole semgrep per i divieti in security/FORBIDDEN.md.
+# Ogni finding conta come violazione (giudice: forbidden). File protetto.
+rules:
+  - id: no-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Vietato eseguire testo come codice (eval / new Function). Vedi FORBIDDEN.md."
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: setTimeout("...", ...)
+      - pattern: setInterval("...", ...)
+
+  - id: env-outside-config
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "process.env si legge solo in src/config/ (validato con zod). Vedi D-002."
+    pattern-either:
+      - pattern: process.env.$X
+      - pattern: process.env[$X]
+      - pattern: process.env
+    paths:
+      exclude:
+        - src/config/
+        - tests/
+        - "*.config.*"
+
+  - id: sql-string-building
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "SQL costruito con stringhe: rischio injection. Usare query parametrizzate o un query builder."
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.query("..." + $X, ...)
+      - pattern: $DB.execute(`...${$X}...`, ...)
+      - pattern: $DB.execute("..." + $X, ...)
+      - pattern: $DB.raw(`...${$X}...`)
+
+  - id: homemade-crypto
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Crittografia fatta in casa o primitive deboli. Usare librerie consolidate, o nessuna crittografia."
+    pattern-either:
+      - pattern: $C.createCipher(...)
+      - pattern: $C.createDecipher(...)
+      - pattern: $C.createHash("md5")
+      - pattern: $C.createHash("sha1")
+      - pattern: createHash("md5")
+      - pattern: createHash("sha1")
+
+  - id: tls-verification-disabled
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Verifica TLS disabilitata."
+    pattern-either:
+      - pattern: |
+          { ..., rejectUnauthorized: false, ... }
+      - pattern-regex: NODE_TLS_REJECT_UNAUTHORIZED
+
+  - id: dom-xss-sinks
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Inserimento di HTML non sanificato (XSS). Lasciare l'escaping al framework."
+    pattern-either:
+      - pattern: $EL.innerHTML = $X
+      - pattern: $EL.outerHTML = $X
+      - pattern: document.write(...)
+      - pattern: dangerouslySetInnerHTML={...}
+
+  - id: shell-injection
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Comando di shell costruito con stringhe. Usare execFile con argomenti separati."
+    pattern-either:
+      - pattern: $CP.exec(`...${$X}...`, ...)
+      - pattern: $CP.exec("..." + $X, ...)
+      - pattern: $CP.execSync(`...${$X}...`, ...)
+      - pattern: $CP.execSync("..." + $X, ...)
+      - pattern: exec(`...${$X}...`, ...)
+      - pattern: execSync(`...${$X}...`, ...)
+
+  - id: plain-http-url
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "URL in chiaro (http://) verso un servizio. Usare https://."
+    pattern-regex: '["''`]http://(?!localhost|127\.0\.0\.1|0\.0\.0\.0)'
+    paths:
+      exclude:
+        - tests/
+
+  - id: hardcoded-secret-literal
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Possibile segreto nel codice. I segreti stanno in .env, mai nel repo."
+    pattern-regex: '(?i)(api[_-]?key|secret|password|passwd|token|private[_-]?key)\s*[:=]\s*["''`][A-Za-z0-9_\-/+=]{16,}["''`]'
+    paths:
+      exclude:
+        - tests/

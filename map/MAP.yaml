@@ -1,0 +1,44 @@
+# La mappa: un contratto falsificabile, non documentazione.
+#
+# Un modulo = una cartella di primo livello in src/. Granularità da lavagna: 10–30 scatole, non una per file.
+# Ogni riga qui viene verificata dai giudici:
+#   - ogni modulo ha la sua cartella, e ogni cartella il suo modulo            (giudice: map)
+#   - `reason` cita requisiti esistenti e attivi in intent/REQUIREMENTS.md    (giudice: map)
+#   - `allowed_deps` è l'unico insieme di archi permessi, e niente cicli       (giudice: deps-map, regole generate da questo file)
+#   - `budgets` sono limiti duri                                              (giudice: size)
+# map/MAP.md viene rigenerata dai giudici: non editarla a mano.
+#
+# Campi di un modulo:
+#   purpose       una riga: a cosa serve (se non riesci a scriverla, il modulo non dovrebbe esistere)
+#   surface       cosa offre agli altri moduli, in parole (funzioni, tipi, comandi); non deve essere esaustivo
+#   allowed_deps  quali moduli può importare; vuoto = nessuno
+#   reason        gli ID dei requisiti che lo giustificano; se spariscono, il modulo è morto
+#   exposes       (opzionale) superficie verso l'esterno: endpoint, porte, file letti/scritti. Entra nel threat model.
+
+budgets:
+  src_loc: 4000            # righe di codice in src/ (test esclusi)
+  runtime_dependencies: 10 # pacchetti in "dependencies"
+  dev_dependencies: 20     # pacchetti in "devDependencies"
+
+modules:
+  app:
+    purpose: Punto di ingresso. Legge la configurazione, compone i moduli, avvia il programma.
+    surface: main() — nessun altro modulo lo importa.
+    allowed_deps: [config, domain]
+    reason: [R-001, R-002]
+    exposes:
+      - stdout (il saluto)
+
+  domain:
+    purpose: Le regole del saluto. Pura logica, nessun I/O, nessuna dipendenza.
+    surface: greet(name) → testo; rifiuta nomi vuoti.
+    allowed_deps: []
+    reason: [R-001]
+
+  config:
+    purpose: L'unico punto in cui l'ambiente entra nel programma, validato con zod.
+    surface: loadEnv() → oggetto tipizzato; ferma l'avvio con un messaggio chiaro se l'ambiente è malformato.
+    allowed_deps: []
+    reason: [R-002]
+    exposes:
+      - variabili d'ambiente PORT, NODE_ENV
