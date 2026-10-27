@@ -38,8 +38,10 @@ jobs:
 
       - name: Tools not in npm
         run: |
-          pipx install semgrep==1.182.0
-          go install github.com/gitleaks/gitleaks/v8@v8.30.1
+          python3 -m pip install --user --quiet semgrep==1.182.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          # Il modulo Go di gitleaks porta ancora il vecchio percorso dell'autore (zricethezav), non l'organizzazione.
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
 
       - name: Dependencies (engine-strict, ignore-scripts from .npmrc)
