@@ -41,6 +41,18 @@ if (modules.length) {
   });
 }
 
+// Incapsulamento: tra moduli si importa solo dall'index.ts del modulo di destinazione.
+// Così `surface` nella mappa è un confine reale, non una descrizione.
+for (const name of modules) {
+  forbidden.push({
+    name: "map:encapsulation",
+    severity: "error",
+    comment: `Un altro modulo importa un file interno di "${name}": si importa solo da src/${name}/index.ts (la superficie pubblica).`,
+    from: { path: "^src/", pathNot: `^src/${name}/` },
+    to: { path: `^src/${name}/`, pathNot: `^src/${name}/index\\.(ts|tsx|js|mjs)$` },
+  });
+}
+
 for (const name of modules) {
   const allowed = (map.modules[name] && map.modules[name].allowed_deps) || [];
   const others = modules.filter((m) => m !== name && !allowed.includes(m));

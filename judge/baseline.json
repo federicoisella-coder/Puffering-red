@@ -1,10 +1,12 @@
 {
   "counts": {
-    "size-loc": 43,
+    "size-loc": 47,
     "size-deps-runtime": 1,
     "size-deps-dev": 11,
     "deadcode": 0,
     "deps-map": 0,
-    "duplication": 0
+    "duplication": 0,
+    "test-count": 4,
+    "deps-transitive": 289
   }
 }

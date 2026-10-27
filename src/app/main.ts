@@ -1,6 +1,6 @@
 // Module "app": entry point. Reads config, composes modules, runs. Nobody imports this file.
-import { loadEnv } from "../config/env.js";
-import { greet } from "../domain/greeting.js";
+import { loadEnv } from "../config/index.js";
+import { greet } from "../domain/index.js";
 
 function main(): void {
   const env = loadEnv();

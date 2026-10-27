@@ -39,6 +39,7 @@ In quest'ordine, ogni sezione breve, in italiano, senza gergo non spiegato (se u
 - `sicurezza` → threat model, divieti, quali giudici li applicano, cosa resta affidato a `/review` perché nessuno strumento lo vede.
 - `comandi` → ogni comando: quando si usa, cosa chiede, cosa produce.
 - `stato` → solo il punto 5, più esteso.
+- `audit` → leggi `~/.judge-audit/<nome-progetto>.jsonl` e racconta cosa ha fatto il modello negli ultimi giorni: comandi, file scritti, tentativi bloccati e perché. Senza giudizi: è un registro.
 
 ## Se l'argomento è un file o un termine
 Spiega cosa è, a cosa serve nel metodo, chi lo legge e chi lo scrive (la persona, il modello, o un giudice), e cosa succede se cambia. Per un termine, parti dalla voce del `GLOSSARIO.md` e aggiungi un esempio da questo repo.

@@ -15,7 +15,16 @@ import { ROOT, countLines, listDirs, readJSON, readMap, rel, requirementIds, sce
 export const LOCKED_FILES = [
   "CLAUDE.md",
   "security/FORBIDDEN.md",
+  "security/AI.md",
+  "security/REVIEW_MANDATE.md",
+  "AGENTS.md",
   "security/semgrep/forbidden.yaml",
+  "security/semgrep/web.yaml",
+  "security/semgrep/ai.yaml",
+  "security/semgrep/logging.yaml",
+  ".mcp.json",
+  ".node-version",
+  ".npmrc",
   "tsconfig.base.json",
   "tsconfig.json",
   "eslint.config.js",
@@ -28,6 +37,11 @@ export const LOCKED_FILES = [
   "judge/lib/run.mjs",
   "judge/lib/util.mjs",
   "judge/lib/core-steps.mjs",
+  "judge/lib/chain-steps.mjs",
+  "judge/lib/supply-steps.mjs",
+  "judge/lib/audit.mjs",
+  "judge/lib/review-bundle.mjs",
+  "judge/lib/scenario-hash.mjs",
   "judge/lib/verdict.mjs",
   "judge/lib/guard.mjs",
   "judge/lib/impact.mjs",
@@ -43,6 +57,31 @@ export function currentLocks() {
   }
   return locks;
 }
+
+// Il runtime è parte della configurazione: la stessa versione maggiore ovunque (workspace, CI, macchine),
+// altrimenti i giudici possono dare verdetti diversi per motivi che non c'entrano col codice.
+const nodeVersion = {
+  id: "node-version",
+  title: "Versione di Node",
+  what: "La versione maggiore in esecuzione è quella dichiarata in .node-version, e engines in package.json concorda",
+  kind: "zero",
+  run() {
+    const p = path.join(ROOT, ".node-version");
+    const details = [];
+    if (!existsSync(p)) return { count: 1, details: [".node-version manca: la versione di Node va dichiarata (solo la maggiore, es. 24)"] };
+    const declared = readFileSync(p, "utf8").trim().replace(/^v/, "");
+    const major = declared.split(".")[0];
+    if (!/^\d+$/.test(major)) details.push(`.node-version contiene "${declared}": serve un numero di versione maggiore`);
+    const running = process.versions.node.split(".")[0];
+    if (running !== major) details.push(`in esecuzione Node ${process.versions.node}, dichiarato ${major}: installare node@${major} (brew install node@${major}) e metterlo nel PATH`);
+    const pkg = readJSON(path.join(ROOT, "package.json"), {});
+    const engines = pkg.engines?.node ?? "";
+    if (!engines.includes(major)) details.push(`engines.node in package.json è "${engines}", non concorda con .node-version (${major})`);
+    const npmrc = path.join(ROOT, ".npmrc");
+    if (!existsSync(npmrc) || !/^\s*engine-strict\s*=\s*true/m.test(readFileSync(npmrc, "utf8"))) details.push(".npmrc senza engine-strict=true: npm non rifiuterebbe una versione sbagliata");
+    return { count: details.length, details, note: `Node ${process.versions.node}, dichiarato ${major}` };
+  },
+};
 
 const configLock = {
   id: "config-lock",
@@ -173,6 +212,61 @@ const escapeHatches = {
   },
 };
 
+// OWASP (Secure Coding with AI): caratteri invisibili e di inversione bidirezionale possono nascondere
+// istruzioni o far leggere il codice in modo diverso da come viene eseguito.
+const hiddenChars = {
+  id: "hidden-chars",
+  title: "Caratteri invisibili",
+  what: "Nessun carattere zero-width, bidi override o tag Unicode nei sorgenti, nei test, nelle regole e nelle intenzioni",
+  kind: "zero",
+  run() {
+    const dirs = ["src", "tests", "intent", "specs", "map", "security", ".claude", ".conductor", "judge"];
+    const files = [
+      ...dirs.flatMap((d) => walk(path.join(ROOT, d), (p) => /\.(ts|tsx|js|mjs|cjs|json|md|ya?ml|toml|sh)$/.test(p))),
+      ...["CLAUDE.md", "README.md", "package.json", "DEPENDENCIES.md"].map((f) => path.join(ROOT, f)).filter(existsSync),
+    ];
+    // Costruita dai code point, così questo file non contiene i caratteri che cerca.
+    // zero-width: U+200B U+200C U+200D U+2060 U+FEFF (non all'inizio del file) · bidi: U+202A–U+202E U+2066–U+2069 · tag: U+E0001, U+E0020–U+E007F
+    const cp = (n) => String.fromCodePoint(n);
+    const re = new RegExp(
+      `[${cp(0x200b)}${cp(0x200c)}${cp(0x200d)}${cp(0x2060)}]|[${cp(0x202a)}-${cp(0x202e)}]|[${cp(0x2066)}-${cp(0x2069)}]|${cp(0xe0001)}|[${cp(0xe0020)}-${cp(0xe007f)}]`,
+      "u",
+    );
+    const bom = cp(0xfeff);
+    const details = [];
+    for (const f of files) {
+      const text = readFileSync(f, "utf8");
+      const lines = text.split("\n");
+      lines.forEach((l, i) => {
+        const body = i === 0 && l.startsWith(bom) ? l.slice(1) : l;
+        const m = body.match(re);
+        if (m) details.push(`${rel(f)}:${i + 1} U+${m[0].codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`);
+        else if (l.includes(bom) && !(i === 0 && l.startsWith(bom))) details.push(`${rel(f)}:${i + 1} U+FEFF`);
+      });
+    }
+    return { count: details.length, details: details.slice(0, 40), note: `${files.length} file controllati` };
+  },
+};
+
+// OWASP: segnalare cancellazioni di test e cali del numero di asserzioni.
+const testCount = {
+  id: "test-count",
+  title: "Numero di test",
+  what: "I casi di test non diminuiscono rispetto alla baseline (un test cancellato o disattivato è una decisione della persona)",
+  kind: "floor",
+  run() {
+    const files = walk(path.join(ROOT, "tests"), (p) => /\.test\.(ts|tsx|js|mjs)$/.test(p));
+    let tests = 0;
+    let expects = 0;
+    for (const f of files) {
+      const t = readFileSync(f, "utf8");
+      tests += (t.match(/^\s*(it|test)\s*\(/gm) ?? []).length;
+      expects += (t.match(/\bexpect\s*\(/g) ?? []).length;
+    }
+    return { count: tests, details: [], note: `${tests} casi, ${expects} asserzioni, ${files.length} file` };
+  },
+};
+
 const sizeLoc = {
   id: "size-loc",
   title: "Righe di codice in src/",
@@ -220,4 +314,4 @@ const sizeDevDeps = {
   },
 };
 
-export const coreSteps = [configLock, mapStep, specsStep, depsJustified, escapeHatches, sizeLoc, sizeDeps, sizeDevDeps];
+export const coreSteps = [nodeVersion, configLock, mapStep, specsStep, depsJustified, escapeHatches, hiddenChars, testCount, sizeLoc, sizeDeps, sizeDevDeps];

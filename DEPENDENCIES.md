@@ -26,6 +26,15 @@
 | jscpd | Misura la duplicazione. | Il boilerplate crescerebbe senza numero. |
 | yaml | Legge `map/MAP.yaml` dai giudici e da `.dependency-cruiser.cjs`. | La mappa non sarebbe leggibile dagli strumenti. |
 
+## Script di installazione
+
+`.npmrc` ha `ignore-scripts=true`: nessuno script di installazione gira. Il giudice `install-scripts` pretende che ogni pacchetto (anche transitivo) che *vorrebbe* eseguirne uno sia riconosciuto qui. Riconoscere non è abilitare: resta spento finché la persona non lo installa apposta con `npm ci --ignore-scripts=false` dopo averne letto lo script.
+
+| Pacchetto | Cosa farebbe lo script | Serve? |
+|---|---|---|
+| `esbuild` | `postinstall` verifica che il binario della piattaforma (arrivato come dipendenza opzionale) funzioni | No: il binario funziona comunque |
+| `fsevents` | `install` compila l'osservatore di file di macOS; usato da vite/vitest in modalità watch | No: senza, vitest usa il polling |
+
 ## Non in npm (installati con `brew`)
 
 | Strumento | Perché |

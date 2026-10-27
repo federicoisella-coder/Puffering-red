@@ -13,12 +13,21 @@
 #   surface       cosa offre agli altri moduli, in parole (funzioni, tipi, comandi); non deve essere esaustivo
 #   allowed_deps  quali moduli può importare; vuoto = nessuno
 #   reason        gli ID dei requisiti che lo giustificano; se spariscono, il modulo è morto
-#   exposes       (opzionale) superficie verso l'esterno: endpoint, porte, file letti/scritti. Entra nel threat model.
+#   exposes       (opzionale) superficie verso l'esterno. Ogni voce è "chiave — descrizione": la chiave (prima di " — ")
+#                 deve comparire tale e quale in security/THREAT_MODEL.md (giudice: surface). Chiavi per tipo:
+#                   http GET /path     una rotta (il giudice le trova nel codice e pretende che siano dichiarate; * è un jolly)
+#                   env NOME, NOME     variabili d'ambiente lette
+#                   stdout / stdin / file <percorso> / porta <n> / cron / webhook <nome>
+#
+# Ogni modulo ha un index.ts: gli altri moduli importano solo da lì (giudice: deps-map, regola map:encapsulation).
 
 budgets:
   src_loc: 4000            # righe di codice in src/ (test esclusi)
   runtime_dependencies: 10 # pacchetti in "dependencies"
   dev_dependencies: 20     # pacchetti in "devDependencies"
+  # Il contesto che il modello carica è anch'esso una dimensione che cresce (ICM: "layered context loading").
+  always_loaded_lines: 120 # CLAUDE.md: letto a ogni turno
+  impact_context_lines: 900 # i file letti da /impact: MAP.yaml, intent/*, THREAT_MODEL, FORBIDDEN, SCENARIOS
 
 modules:
   app:
@@ -27,7 +36,7 @@ modules:
     allowed_deps: [config, domain]
     reason: [R-001, R-002]
     exposes:
-      - stdout (il saluto)
+      - stdout — il saluto
 
   domain:
     purpose: Le regole del saluto. Pura logica, nessun I/O, nessuna dipendenza.
@@ -41,4 +50,4 @@ modules:
     allowed_deps: []
     reason: [R-002]
     exposes:
-      - variabili d'ambiente PORT, NODE_ENV
+      - env PORT, NODE_ENV — porta e modalità, validate con zod

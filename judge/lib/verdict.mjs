@@ -52,8 +52,8 @@ function depsDelta(base) {
   return out.join("\n");
 }
 
-function openQuestions() {
-  const p = path.join(ROOT, "intent", "STATE.md");
+function questionsIn(file) {
+  const p = path.join(ROOT, "intent", file);
   if (!existsSync(p)) return [];
   const text = readFileSync(p, "utf8");
   const sec = text.split(/^## /m).find((s) => /^Domande aperte/i.test(s));
@@ -62,8 +62,14 @@ function openQuestions() {
     .split("\n")
     .slice(1)
     .map((l) => l.trim())
-    .filter((l) => l && !/^\(nessuna\)/i.test(l))
-    .map((l) => l.replace(/^[-*]\s*/, ""));
+    .filter((l) => l && !/^\(nessuna\)/i.test(l) && !/^<domanda>/.test(l))
+    // In CHANGE.md una domanda con "Risposta:" compilata è chiusa.
+    .filter((l) => !/—\s*Risposta:\s*\S/.test(l))
+    .map((l) => l.replace(/^[-*]\s*/, "").replace(/\s*—\s*Risposta:\s*$/, "") + (file === "CHANGE.md" ? " (intent/CHANGE.md)" : ""));
+}
+
+function openQuestions() {
+  return [...questionsIn("STATE.md"), ...questionsIn("CHANGE.md")];
 }
 
 export function renderVerdict(results, { map, history, ms }) {
@@ -86,7 +92,7 @@ export function renderVerdict(results, { map, history, ms }) {
     lines.push(`| ${r.title} | ${r.what} | ${STATUS[r.status]} | ${now} | ${fmtBefore(r)} | ${trend(r)} |`);
   }
   lines.push("");
-  lines.push("Legenda: *zero* = deve essere 0 · *cricchetto* = non può salire oltre la baseline · *budget* = non può superare il limite in `map/MAP.yaml`.");
+  lines.push("Legenda: *zero* = deve essere 0 · *cricchetto* = non può salire oltre la baseline · *pavimento* = non può scendere sotto la baseline · *budget* = non può superare il limite in `map/MAP.yaml`.");
   lines.push("");
 
   if (failed.length) {
@@ -99,6 +105,8 @@ export function renderVerdict(results, { map, history, ms }) {
       } else if (r.kind === "ratchet") {
         if (r.before === null) lines.push(`${r.count} violazion${r.count === 1 ? "e" : "i"} e nessuna baseline registrata. Su un progetto nuovo si corregge; su un progetto esistente la persona registra lo stato di partenza con \`--baseline\` e il cricchetto lavora da lì.`);
         else lines.push(`Il conteggio è salito da ${r.before} a ${r.count}. Il cricchetto non permette di peggiorare: o si corregge, o la persona decide di accettare (\`--baseline --force\`).`);
+      } else if (r.kind === "floor") {
+        lines.push(`Il conteggio è sceso da ${r.before} a ${r.count}. Un test cancellato o disattivato non è una pulizia, è una decisione: se è voluta, la persona la registra con \`--baseline --force\`.`);
       } else if (r.kind === "budget") {
         lines.push(`${r.count} supera il budget di ${r.budget}. O si riduce, o la persona alza il budget in \`map/MAP.yaml\` con una riga di motivazione.`);
       } else {

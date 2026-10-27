@@ -1,0 +1,53 @@
+# I giudici su una macchina che il modello non può toccare. Stessi giudici, stesso verdetto.
+# Le action sono inchiodate a un commit SHA (OWASP: i tag si possono spostare); il giudice ci-pinned lo verifica.
+# Aggiornare una SHA: `git ls-remote --tags https://github.com/actions/checkout` e scegliere il tag voluto.
+name: judge
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (full history, for gitleaks and the map delta)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Node (version from .node-version)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Go (to build gitleaks from a pinned, checksum-verified module)
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+
+      - name: Tools not in npm
+        run: |
+          pipx install semgrep==1.182.0
+          go install github.com/gitleaks/gitleaks/v8@v8.30.1
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+
+      - name: Dependencies (engine-strict, ignore-scripts from .npmrc)
+        run: npm ci
+
+      - name: Judges
+        run: ./judge/judge.sh
+
+      - name: Verdict as job summary
+        if: always()
+        run: cat VERDICT.md >> "$GITHUB_STEP_SUMMARY" || true

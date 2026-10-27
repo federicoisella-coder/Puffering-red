@@ -1,7 +1,8 @@
 # Threat model
 
 > Lo scrivi tu, nei tuoi termini, con `/new-project`. Una pagina basta. Il modello lo legge in `/impact` e dichiara
-> il "delta della superficie d'attacco" di ogni modifica. Le voci `exposes` in `map/MAP.yaml` devono comparire qui.
+> il "delta della superficie d'attacco" di ogni modifica. Ogni chiave `exposes` di `map/MAP.yaml` (la parte prima di " — ")
+> deve comparire tale e quale nella tabella qui sotto: lo verifica il giudice `surface`.
 
 ## Cosa c'è di prezioso (asset)
 - (esempio) Niente: il programma di esempio non ha dati né utenti.
@@ -12,10 +13,10 @@
 - Nei progetti veri, almeno: un utente registrato che prova a vedere i dati di un altro; un anonimo che manda richieste malformate o in massa; un pacchetto npm compromesso; chi trova una chiave finita per sbaglio nel repo.
 
 ## Da dove potrebbe entrare (superficie d'attacco)
-| Punto d'ingresso | Modulo | Chi è fidato | Cosa può fare al massimo |
+| Punto d'ingresso (chiave `exposes`) | Modulo | Chi è fidato | Cosa può fare al massimo |
 |---|---|---|---|
-| Variabili d'ambiente `PORT`, `NODE_ENV` | config | chi avvia il programma | Fermare l'avvio con un valore malformato (voluto) |
-| stdout | app | — | Niente: è output |
+| `env PORT, NODE_ENV` | config | chi avvia il programma | Fermare l'avvio con un valore malformato (voluto) |
+| `stdout` | app | — | Niente: è output |
 
 ## Cosa è fidato e cosa no
 - Fidato: il codice nel repo dopo i giudici verdi; l'ambiente di avvio.

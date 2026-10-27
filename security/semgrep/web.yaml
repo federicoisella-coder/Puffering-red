@@ -1,0 +1,142 @@
+# Regole web classiche. Fonte: OWASP Cheat Sheet Series (SSRF Prevention, Input Validation, Nodejs Security,
+# JavaScript and TypeScript Security, Session Management, Authorization). File protetto.
+rules:
+  - id: request-input-to-ssrf-or-path
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Dati di una richiesta usati direttamente per un URL di rete o un percorso su disco (SSRF / path traversal). Validare contro un'allowlist (zod con enum o regex stretta) prima dell'uso."
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $REQ.query
+          - pattern: $REQ.params
+          - pattern: $REQ.body
+          - pattern: $REQ.headers
+          - pattern: req.query.$X
+          - pattern: req.params.$X
+          - pattern: req.body.$X
+          - pattern: (await $REQ.json())
+          - pattern: $URL.searchParams.get(...)
+          - pattern: $C.req.query(...)
+          - pattern: $C.req.param(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: fetch(...)
+          - pattern: axios.get(...)
+          - pattern: axios.post(...)
+          - pattern: axios(...)
+          - pattern: http.get(...)
+          - pattern: https.get(...)
+          - pattern: http.request(...)
+          - pattern: https.request(...)
+          - pattern: $FS.readFile(...)
+          - pattern: $FS.readFileSync(...)
+          - pattern: $FS.writeFile(...)
+          - pattern: $FS.writeFileSync(...)
+          - pattern: $FS.createReadStream(...)
+          - pattern: $FS.unlink(...)
+          - pattern: $FS.rm(...)
+          - pattern: $RES.sendFile(...)
+          - pattern: path.join(...)
+          - pattern: path.resolve(...)
+          - pattern: exec(...)
+          - pattern: execSync(...)
+          - pattern: $CP.exec(...)
+          - pattern: $CP.execSync(...)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $SCHEMA.parse(...)
+          - pattern: $SCHEMA.safeParse(...)
+          - pattern: encodeURIComponent(...)
+          - pattern: path.basename(...)
+          - pattern: Number(...)
+          - pattern: parseInt(...)
+
+  - id: insecure-cookie
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Cookie senza httpOnly/secure/sameSite. Un cookie di sessione va impostato con httpOnly: true, secure: true, sameSite: 'lax' o 'strict'."
+    pattern-either:
+      - patterns:
+          - pattern: "$RES.cookie($NAME, $VAL, {...})"
+          - pattern-not: "$RES.cookie($NAME, $VAL, {..., httpOnly: true, ...})"
+      - patterns:
+          - pattern: "$RES.cookie($NAME, $VAL, {...})"
+          - pattern-not: "$RES.cookie($NAME, $VAL, {..., secure: true, ...})"
+      - pattern: $RES.cookie($NAME, $VAL)
+
+  - id: cors-wildcard-with-credentials
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "CORS aperto a qualunque origine. Elencare le origini permesse; mai '*' se ci sono credenziali o cookie."
+    pattern-either:
+      - pattern: "cors({..., origin: '*', ...})"
+      - pattern: "cors({..., origin: true, ...})"
+      - pattern: "$RES.setHeader('Access-Control-Allow-Origin', '*')"
+      - pattern: "$RES.header('Access-Control-Allow-Origin', '*')"
+      - pattern: "$RES.setHeader('Access-Control-Allow-Origin', $REQ.headers.origin)"
+
+  - id: jwt-insecure
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "JWT verificato in modo insicuro (algoritmo none, decode senza verify, nessun algoritmo imposto). Usare verify con algorithms espliciti e una chiave da config."
+    pattern-either:
+      - pattern: "$JWT.verify($T, $K, {..., algorithms: [..., 'none', ...], ...})"
+      - pattern: "$JWT.sign($P, $K, {..., algorithm: 'none', ...})"
+      - patterns:
+          - pattern: $JWT.decode($T, ...)
+          - pattern-not-inside: |
+              $JWT.verify(...);
+              ...
+
+  - id: weak-randomness-for-security
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Math.random usato per un valore di sicurezza (token, id di sessione, codice, password). Usare crypto.randomUUID o crypto.randomBytes."
+    patterns:
+      - pattern-either:
+          - pattern: "$X = Math.random()"
+          - pattern: "$X = Math.random().toString(...)"
+          - pattern: "$X = Math.floor(Math.random() * ...)"
+          - pattern: "const $X = $F(Math.random(), ...)"
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*(token|secret|session|nonce|otp|code|password|salt|key|csrf).*
+
+  - id: password-plaintext-compare
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Confronto in chiaro di una password. Le password non si confrontano: si verifica un hash con una libreria consolidata (es. argon2, bcrypt), o meglio si delega l'autenticazione a un servizio gestito (D-003)."
+    patterns:
+      - pattern-either:
+          - pattern: $A === $B
+          - pattern: $A == $B
+          - pattern: $A !== $B
+      - metavariable-regex:
+          metavariable: $A
+          regex: (?i).*(password|passwd|pwd).*
+
+  - id: express-no-rate-limit-on-auth
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Endpoint di autenticazione senza rate limit (brute force). Aggiungere un limitatore sulle rotte di login, registrazione, reset password."
+    # Due soli argomenti (rotta, handler): nessun middleware prima dell'handler.
+    pattern-either:
+      - pattern: "$APP.post('/login', $H)"
+      - pattern: "$APP.post('/signin', $H)"
+      - pattern: "$APP.post('/auth/login', $H)"
+      - pattern: "$APP.post('/register', $H)"
+      - pattern: "$APP.post('/signup', $H)"
+      - pattern: "$APP.post('/reset-password', $H)"
+      - pattern: "$APP.post('/forgot-password', $H)"
+
+  - id: error-leaks-internals
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Lo stack trace o l'errore interno viene inviato al client. Rispondere con un messaggio generico e registrare i dettagli nel log."
+    pattern-either:
+      - pattern: "$RES.status($S).send($E.stack)"
+      - pattern: "$RES.status($S).json({..., stack: $E.stack, ...})"
+      - pattern: "$RES.send($E.stack)"
+      - pattern: "$RES.status($S).send($E.message)"
+      - pattern: "$RES.status($S).json({..., error: $E.message, ...})"

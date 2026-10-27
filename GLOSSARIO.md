@@ -77,3 +77,40 @@ Non serve saper scrivere codice. Serve capire cosa dicono gli strumenti.
 **Giardiniere** · Il mandato settimanale (`/garden`): esegue i giudici su tutto, propone PR per ciò che è dimostrabile, e ti consegna la lista delle decisioni che solo tu puoi prendere.
 
 **Delta** · "Cosa cambia rispetto a prima": della mappa, delle dipendenze, della superficie d'attacco. Ogni modifica ne dichiara uno, anche se è "niente".
+
+**Prompt injection** · Istruzioni nascoste in un contenuto (un file, una pagina, un documento caricato, la descrizione di uno strumento) che cercano di far fare al modello qualcosa che la persona non ha chiesto. Difesa: il contenuto è dato, mai istruzione; l'output del modello è non fidato; le azioni con conseguenze passano da un'approvazione umana.
+
+**Slopsquatting** · Il modello suggerisce un nome di pacchetto plausibile ma inesistente; qualcuno lo registra con dentro codice malevolo; il prossimo che lo installa è compromesso. Difesa: `deps-provenance` (età minima nel registro), `npm install` che chiede conferma, una riga in `DEPENDENCIES.md` prima di installare.
+
+**MCP** · Un protocollo con cui il modello usa strumenti esterni (database, servizi, browser). La definizione di uno strumento è testo che il modello legge: può contenere istruzioni nascoste. I server MCP li aggiunge la persona dopo averne letto le definizioni.
+
+**Pavimento** · Il contrario del cricchetto: un conteggio che non può scendere (il numero di test). Scende solo con `--baseline --force`, cioè con una decisione della persona.
+
+**Esfiltrazione** · Portare un segreto fuori dalla macchina (in rete, in un file condiviso, nel contesto del modello). L'hook blocca i comandi che combinano un percorso di credenziali con rete o copia.
+
+**Taint (semgrep)** · Seguire un dato "sporco" (input utente, output del modello) fino a un punto pericoloso (SQL, shell, HTML, rete, disco). Se non passa da uno schema o da un'escape, è una violazione.
+
+**LTS (Node)** · Le versioni pari di Node (22, 24, 26…) diventano "Long Term Support" ogni ottobre e ricevono patch per anni; le dispari vivono sei mesi. Il template dichiara la maggiore della linea LTS in `.node-version`; le patch dentro la linea arrivano da sole.
+
+**Script di installazione** · Comandi che un pacchetto npm esegue mentre lo installi (`preinstall`, `postinstall`). Un vettore classico di supply chain: `.npmrc` li disattiva (`ignore-scripts=true`); i pochi pacchetti che ne hanno bisogno li abiliti tu.
+
+**Perimetro (scope)** · I moduli che una modifica dichiara di toccare, scritti da `/impact` in `intent/CHANGE.md`. Il giudice `scope` boccia ogni file toccato in `src/` fuori dal perimetro: allargarlo in silenzio non è possibile, va chiesto.
+
+**Incapsulamento** · Ogni modulo ha un `index.ts` che è la sua superficie pubblica; gli altri moduli importano solo da lì. Cambiare un file interno non può rompere nessun altro modulo per vie nascoste.
+
+**Impronta (di uno scenario)** · Un codice breve ricavato dal testo Dato/Quando/Allora. Sta in prima riga del test; se il testo cambia, l'impronta non torna e il test va rigenerato.
+
+**Smoke test** · "Il programma parte e risponde": non dimostra che è corretto, dimostra che non è morto. Per un servizio: avviare, chiedere `/health`, fermare.
+
+**Inchiodare (una action)** · Riferire una GitHub Action a un commit preciso (40 caratteri) invece che a un'etichetta come `v7`, che chi la pubblica può spostare su altro codice.
+
+**Lockfile** · `package-lock.json`: l'elenco esatto di ogni pacchetto installato, con versione, origine e impronta. Il giudice `lockfile-registry` pretende che tutto venga dal registro npm e abbia l'impronta; `deps-transitive` ne conta le righe.
+
+**Registro delle azioni (audit)** · `~/.judge-audit/<progetto>.jsonl`: cosa ha fatto il modello, quando, e cosa ha provato a fare ed è stato bloccato. Non contiene l'output dei comandi (potrebbe contenere segreti).
+
+**Bundle di revisione** · `judge/out/review-bundle.md`: diff, perimetro, mappa, threat model, scenari toccati, requisiti, decisioni, ultimo verdetto, in un file solo. Lo stesso per ogni revisore, di qualunque fornitore.
+
+**ICM** · Interpretable Context Methodology: cartelle e file di testo come interfaccia tra gli stadi di un lavoro con un modello; il modello carica a ogni stadio solo il contesto di quello stadio; ogni output intermedio è un file che la persona può correggere; i riferimenti vanno in una direzione sola. Qui: le tabelle Input dei comandi, `CHANGE.md`, il budget di contesto.
+
+**Versione del template** · `.template-version`: il commit del template da cui il progetto è nato. `/garden` lo usa per dirti cosa è cambiato nel metodo da allora.
+

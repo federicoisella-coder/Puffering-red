@@ -4,6 +4,15 @@ description: Esegue tutti i giudici e riporta il verdetto in termini di consegue
 allowed-tools: Bash(./judge/judge.sh), Bash(node judge/lib/*), Read
 ---
 
+## Input
+
+| File | Sezioni | Perché |
+|---|---|---|
+| `VERDICT.md` (dopo l'esecuzione) | l'intestazione, poi solo "Perché è bocciato" e "Domande aperte" | È tutto ciò che serve: i giudici promossi non vanno riletti. |
+| `GLOSSARIO.md` | solo le voci dei giudici bocciati, se servono per spiegare | Tradurre in conseguenze. |
+
+## Procedura
+
 1. Esegui `./judge/judge.sh` (senza opzioni: `--baseline` e `--relock` sono riservati alla persona).
 2. Leggi `VERDICT.md`.
 3. Riporta alla persona, in italiano:

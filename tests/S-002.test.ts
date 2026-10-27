@@ -1,5 +1,6 @@
+// scenario: S-002 2785bdfc5b23
 import { describe, expect, it } from "vitest";
-import { EnvError, loadEnv } from "../src/config/env.js";
+import { EnvError, loadEnv } from "../src/config/index.js";
 
 describe("S-002 · Ambiente malformato ferma l'avvio", () => {
   it("dato PORT = 'abc', il caricamento si ferma con un errore che nomina la variabile", () => {

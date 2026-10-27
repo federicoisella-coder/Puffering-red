@@ -1,7 +1,9 @@
 // Orchestratore dei giudici. File protetto.
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { chainSteps } from "./chain-steps.mjs";
 import { coreSteps, currentLocks } from "./core-steps.mjs";
+import { supplySteps } from "./supply-steps.mjs";
 import { renderMap } from "./map-render.mjs";
 import { OUT, ROOT, readJSON, readMap, which, writeJSON } from "./util.mjs";
 import { renderVerdict } from "./verdict.mjs";
@@ -24,10 +26,10 @@ if (args.has("--tools")) {
 }
 
 if (args.has("--list")) {
-  const KIND = { zero: "deve essere 0", ratchet: "cricchetto: non può salire oltre la baseline", budget: "budget: non può superare il limite in map/MAP.yaml", info: "informativo" };
+  const KIND = { zero: "deve essere 0", ratchet: "cricchetto: non può salire oltre la baseline", floor: "pavimento: non può scendere sotto la baseline", budget: "budget: non può superare il limite in map/MAP.yaml", info: "informativo" };
   console.log("| Giudice | Cosa controlla | Regola |");
   console.log("|---|---|---|");
-  for (const s of [...coreSteps, ...packSteps]) console.log(`| ${s.title} | ${s.what} | ${KIND[s.kind] ?? s.kind} |`);
+  for (const s of [...coreSteps, ...chainSteps, ...supplySteps, ...packSteps]) console.log(`| ${s.title} | ${s.what} | ${KIND[s.kind] ?? s.kind} |`);
   process.exit(0);
 }
 
@@ -49,7 +51,7 @@ const history = readJSON(HISTORY, []);
 
 const results = [];
 const t0 = Date.now();
-for (const step of [...coreSteps, ...packSteps]) {
+for (const step of [...coreSteps, ...chainSteps, ...supplySteps, ...packSteps]) {
   const started = Date.now();
   let r;
   try {
@@ -73,6 +75,7 @@ for (const step of [...coreSteps, ...packSteps]) {
   if (res.missing) res.status = allowMissing ? "skip" : "missing";
   else if (step.kind === "zero") res.status = res.count > 0 ? "fail" : "pass";
   else if (step.kind === "ratchet") res.status = res.before === null ? (res.count > 0 ? "fail" : "pass") : res.count > res.before ? "fail" : "pass";
+  else if (step.kind === "floor") res.status = res.before === null ? "pass" : res.count < res.before ? "fail" : "pass";
   else if (step.kind === "budget") res.status = res.count > res.budget ? "fail" : "pass";
   else res.status = "pass";
   results.push(res);
@@ -85,15 +88,16 @@ if (args.has("--baseline")) {
   const force = args.has("--force");
   let changed = 0;
   for (const r of results) {
-    if (r.kind !== "ratchet" && r.kind !== "budget") continue;
+    if (r.kind !== "ratchet" && r.kind !== "budget" && r.kind !== "floor") continue;
     const prev = baseline.counts[r.id];
-    if (prev === undefined || r.count < prev || force) {
+    const improves = r.kind === "floor" ? r.count > prev : r.count < prev;
+    if (prev === undefined || improves || force) {
       if (prev !== r.count) changed++;
       baseline.counts[r.id] = r.count;
     }
   }
   writeJSON(BASELINE, baseline);
-  console.log(`Baseline aggiornata (${changed} valori${force ? ", con --force" : ", solo verso il basso"}).`);
+  console.log(`Baseline aggiornata (${changed} valori${force ? ", con --force" : ", solo in meglio"}).`);
 }
 
 // Storia locale delle esecuzioni, una voce al giorno, per il trend nel verdetto.

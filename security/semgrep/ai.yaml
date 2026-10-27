@@ -1,0 +1,105 @@
+# Regole per prodotti che usano un LLM. Fonte: OWASP LLM Prompt Injection Prevention, AI Agent Security.
+# Principio: "Treat model output as untrusted at every downstream use." File protetto.
+rules:
+  - id: llm-output-to-dangerous-sink
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Output di un modello usato in un punto pericoloso (codice, HTML, SQL, shell, URL di rete, filesystem). L'output del modello è input non fidato: va validato con uno schema e usato solo attraverso API sicure (query parametrizzate, escaping del framework, execFile con argomenti, allowlist di URL)."
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CLIENT.messages.create(...)
+          - pattern: $CLIENT.chat.completions.create(...)
+          - pattern: $CLIENT.responses.create(...)
+          - pattern: $CLIENT.generateContent(...)
+          - pattern: generateText(...)
+          - pattern: generateObject(...)
+          - pattern: streamText(...)
+          - pattern: $CLIENT.completions.create(...)
+          - pattern: $MODEL.invoke(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: new Function(...)
+          - pattern: $EL.innerHTML = ...
+          - pattern: $EL.outerHTML = ...
+          - pattern: document.write(...)
+          - pattern: $DB.query(...)
+          - pattern: $DB.execute(...)
+          - pattern: $DB.raw(...)
+          - pattern: exec(...)
+          - pattern: execSync(...)
+          - pattern: spawn(...)
+          - pattern: $CP.exec(...)
+          - pattern: $CP.execSync(...)
+          - pattern: fetch(...)
+          - pattern: axios.get(...)
+          - pattern: axios.post(...)
+          - pattern: $FS.readFile(...)
+          - pattern: $FS.readFileSync(...)
+          - pattern: $FS.writeFile(...)
+          - pattern: $FS.writeFileSync(...)
+          - pattern: $FS.unlink(...)
+          - pattern: $FS.rm(...)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $SCHEMA.parse(...)
+          - pattern: $SCHEMA.safeParse(...)
+          - pattern: JSON.parse(...)
+          - pattern: encodeURIComponent(...)
+          - pattern: sanitize(...)
+          - pattern: DOMPurify.sanitize(...)
+
+  - id: llm-tool-call-without-validation
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Argomenti di uno strumento chiamato dal modello usati senza validazione di schema. Validare gli argomenti (zod) e i permessi del chiamante nel codice, fuori dal modello."
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CALL.input
+          - pattern: $CALL.arguments
+          - pattern: $CALL.args
+          - pattern: JSON.parse($CALL.function.arguments)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: $DB.query(...)
+          - pattern: $DB.execute(...)
+          - pattern: fetch(...)
+          - pattern: $FS.readFile(...)
+          - pattern: $FS.writeFile(...)
+          - pattern: $FS.readFileSync(...)
+          - pattern: $FS.writeFileSync(...)
+          - pattern: exec(...)
+          - pattern: execSync(...)
+          - pattern: $CP.exec(...)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $SCHEMA.parse(...)
+          - pattern: $SCHEMA.safeParse(...)
+
+  - id: secret-in-prompt
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Un segreto o una variabile d'ambiente finisce nel testo di un prompt. Il modello non deve vedere chiavi, token o password."
+    pattern-either:
+      - pattern: |
+          $CLIENT.messages.create({..., messages: [..., {..., content: `...${process.env.$K}...`, ...}, ...], ...})
+      - pattern: |
+          $CLIENT.chat.completions.create({..., messages: [..., {..., content: `...${process.env.$K}...`, ...}, ...], ...})
+      - pattern: |
+          $CLIENT.messages.create({..., system: `...${process.env.$K}...`, ...})
+
+  - id: llm-no-max-tokens
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Chiamata al modello senza limite di token, rischio di costo illimitato (denial of wallet). Impostare max_tokens, maxTokens o maxOutputTokens."
+    pattern-either:
+      - patterns:
+          - pattern: $CLIENT.chat.completions.create({...})
+          - pattern-not: "$CLIENT.chat.completions.create({..., max_tokens: $N, ...})"
+          - pattern-not: "$CLIENT.chat.completions.create({..., max_completion_tokens: $N, ...})"
+      - patterns:
+          - pattern: generateText({...})
+          - pattern-not: "generateText({..., maxOutputTokens: $N, ...})"
+          - pattern-not: "generateText({..., maxTokens: $N, ...})"

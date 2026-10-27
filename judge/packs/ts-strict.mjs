@@ -1,7 +1,7 @@
 // Pacchetto TypeScript strict: i giudici che dipendono dallo stack. File protetto.
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { OUT, ROOT, readJSON, run, which } from "../lib/util.mjs";
+import { OUT, ROOT, readJSON, run, which, writeJSON } from "../lib/util.mjs";
 
 const npx = (args) => run("npx", ["--no-install", ...args]);
 
@@ -230,6 +230,54 @@ const audit = {
   },
 };
 
+// OWASP (Secure Coding with AI): "Check download counts, maintainer history, and creation date. Be wary of very new
+// packages... Enforce a minimum package age." Contro i nomi inventati dal modello e poi registrati da qualcuno.
+const MIN_PACKAGE_AGE_DAYS = 90;
+const depsProvenance = {
+  id: "deps-provenance",
+  title: "Provenienza delle dipendenze",
+  what: `Ogni pacchetto esiste nel registro da almeno ${MIN_PACKAGE_AGE_DAYS} giorni e dichiara un repository (contro i nomi inventati dal modello)`,
+  kind: "zero",
+  run() {
+    const pkg = readJSON(path.join(ROOT, "package.json"), {});
+    const all = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+    const cachePath = path.join(OUT, "provenance-cache.json");
+    const cache = readJSON(cachePath, {}) ?? {};
+    const details = [];
+    let checked = 0;
+    for (const name of Object.keys(all)) {
+      let info = cache[name];
+      if (!info || Date.now() - (info.checkedAt ?? 0) > 7 * 86400e3) {
+        const r = run("npm", ["view", name, "time.created", "repository.url", "--json"]);
+        if (r.code !== 0 || !r.out.trim()) {
+          details.push(`"${name}": non trovato nel registro o rete assente (${(r.err || "").trim().split("\n")[0].slice(0, 120)})`);
+          continue;
+        }
+        let data;
+        try {
+          data = JSON.parse(r.out);
+        } catch {
+          details.push(`"${name}": risposta del registro non leggibile`);
+          continue;
+        }
+        info = { created: data["time.created"] ?? null, repository: data["repository.url"] ?? null, checkedAt: Date.now() };
+        cache[name] = info;
+      }
+      checked++;
+      const ageDays = info.created ? Math.floor((Date.now() - Date.parse(info.created)) / 86400e3) : null;
+      if (ageDays === null) details.push(`"${name}": data di creazione sconosciuta`);
+      else if (ageDays < MIN_PACKAGE_AGE_DAYS) details.push(`"${name}": creato ${ageDays} giorni fa (minimo ${MIN_PACKAGE_AGE_DAYS}). Un pacchetto nuovissimo può essere un nome inventato e poi registrato da altri.`);
+      if (!info.repository) details.push(`"${name}": nessun repository dichiarato`);
+    }
+    try {
+      writeJSON(cachePath, cache);
+    } catch {
+      /* la cache è un'ottimizzazione */
+    }
+    return { count: details.length, details, note: `${checked} pacchetti verificati (cache 7 giorni)` };
+  },
+};
+
 const tests = {
   id: "tests",
   title: "Test degli scenari",
@@ -253,4 +301,4 @@ const tests = {
   },
 };
 
-export const steps = [configFlags, typecheck, lint, deadcode, depsMap, duplication, forbidden, secrets, audit, tests];
+export const steps = [configFlags, typecheck, lint, deadcode, depsMap, duplication, forbidden, secrets, audit, depsProvenance, tests];

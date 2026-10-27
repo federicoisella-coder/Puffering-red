@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^24"
   },
   "scripts": {
     "judge": "./judge/judge.sh",
@@ -12,7 +12,13 @@
     "lint": "eslint src tests",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dev": "tsx src/app/main.ts"
+    "dev": "tsx src/app/main.ts",
+    "deadcode": "knip --no-progress",
+    "dup": "jscpd src --config .jscpd.json",
+    "graph": "depcruise src --config .dependency-cruiser.cjs --output-type err",
+    "outdated": "npm outdated",
+    "smoke": "tsx src/app/main.ts smoke-test",
+    "review:bundle": "node judge/lib/review-bundle.mjs"
   },
   "dependencies": {
     "zod": "^4.6.7"

@@ -1,0 +1,71 @@
+# Segreti e dati sensibili nei log. Fonte: OWASP Logging, Secrets Management, AI Agent Security ("redact before logging").
+# File protetto.
+rules:
+  - id: env-in-logs
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "L'ambiente (o una sua variabile) finisce in un log: può contenere segreti. Registrare solo valori non sensibili, mai process.env."
+    pattern-either:
+      - pattern: console.$M(..., process.env, ...)
+      - pattern: console.$M(..., process.env.$K, ...)
+      - pattern: console.$M(..., JSON.stringify(process.env), ...)
+      - pattern: JSON.stringify(process.env)
+      - patterns:
+          - pattern: $LOG.$M(..., process.env, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(log|info|warn|error|debug|trace|fatal|verbose)$
+      - patterns:
+          - pattern: $LOG.$M(..., process.env.$K, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(log|info|warn|error|debug|trace|fatal|verbose)$
+
+  - id: sensitive-field-in-logs
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Un campo sensibile (password, token, secret, chiave, cookie, authorization) finisce in un log. Redigere prima di registrare."
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $OBJ.$PROP, ...)
+          - pattern: console.$M(..., $PROP, ...)
+          - pattern: $LOG.$M(..., $OBJ.$PROP, ...)
+          - pattern: $LOG.$M(..., $PROP, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(log|info|warn|error|debug|trace|fatal|verbose)$
+      - metavariable-regex:
+          metavariable: $PROP
+          regex: (?i)^(password|passwd|pwd|secret|token|accessToken|refreshToken|apiKey|api_key|privateKey|private_key|authorization|cookie|cookies|sessionId|session_id|creditCard|cardNumber|cvv|ssn)$
+
+  - id: request-headers-or-body-in-logs
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Headers o body di una richiesta finiscono in un log intero: possono contenere Authorization, cookie, password. Registrare i singoli campi non sensibili."
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $REQ.headers, ...)
+          - pattern: console.$M(..., $REQ.body, ...)
+          - pattern: $LOG.$M(..., $REQ.headers, ...)
+          - pattern: $LOG.$M(..., $REQ.body, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(log|info|warn|error|debug|trace|fatal|verbose)$
+      - metavariable-regex:
+          metavariable: $REQ
+          regex: ^(req|request|ctx\.req|c\.req)$
+
+  - id: error-object-with-config-in-logs
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Un oggetto di configurazione intero finisce in un log: di solito contiene credenziali. Registrare solo i campi che servono."
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $CFG, ...)
+          - pattern: $LOG.$M(..., $CFG, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(log|info|warn|error|debug|trace|fatal|verbose)$
+      - metavariable-regex:
+          metavariable: $CFG
+          regex: (?i)^(config|env|settings|credentials|creds|secrets)$
