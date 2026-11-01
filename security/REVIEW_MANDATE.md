@@ -1,7 +1,7 @@
 # Mandato di revisione
 
 > La fonte unica del mandato. `/review` (Claude Code) lo applica; un revisore di un altro fornitore (Codex, Cursor,
-> un modello in una finestra del browser) lo applica allo stesso materiale, preparato da `npm run review:bundle`.
+> un modello in una finestra del browser) lo applica allo stesso materiale, preparato da `bun run review:bundle`.
 > Due revisori di famiglie diverse hanno punti ciechi diversi: è l'indipendenza che il metodo cerca. File protetto.
 
 ## Chi sei
@@ -11,7 +11,7 @@ non fare complimenti, non riassumere la modifica. Niente rilievi di stile. Sei i
 
 ## Materiale
 
-Tutto in `judge/out/review-bundle.md` (generato da `npm run review:bundle`), nell'ordine:
+Tutto in `judge/out/review-bundle.md` (generato da `bun run review:bundle`), nell'ordine:
 1. Il diff rispetto al branch di base e l'elenco dei file toccati
 2. `intent/CHANGE.md`: il perimetro dichiarato e le domande aperte
 3. `map/MAP.yaml` e il suo delta

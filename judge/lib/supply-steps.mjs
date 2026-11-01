@@ -6,10 +6,24 @@ import { ROOT, readJSON, walk } from "./util.mjs";
 
 const REGISTRY = "https://registry.npmjs.org/";
 
+// bun.lock è JSON con le virgole finali. Ogni voce di "packages" è [ "nome@versione", registro, meta, impronta ]:
+// la chiave è il percorso in node_modules ("tsx/esbuild" = node_modules/tsx/node_modules/esbuild).
 function lockPackages() {
-  const lock = readJSON(path.join(ROOT, "package-lock.json"), null);
-  if (!lock) return null;
-  return Object.entries(lock.packages ?? {}).filter(([k]) => k !== "");
+  const p = path.join(ROOT, "bun.lock");
+  if (!existsSync(p)) return null;
+  try {
+    const lock = JSON.parse(readFileSync(p, "utf8").replace(/,(\s*[}\]])/g, "$1"));
+    return Object.entries(lock.packages ?? {});
+  } catch {
+    return null;
+  }
+}
+
+function installDir(key) {
+  const parts = key.split("/");
+  const names = [];
+  for (let i = 0; i < parts.length; i++) names.push(parts[i].startsWith("@") ? `${parts[i]}/${parts[++i]}` : parts[i]);
+  return path.join(ROOT, ...names.flatMap((n) => ["node_modules", n]));
 }
 
 // ───────────────────────────── lockfile-registry ─────────────────────────────
@@ -20,16 +34,17 @@ const lockfileRegistry = {
   kind: "zero",
   run() {
     const pk = lockPackages();
-    if (!pk) return { count: 1, details: ["package-lock.json manca: le versioni non sono inchiodate (npm install lo crea; si committa)"] };
+    if (!pk) return { count: 1, details: ["bun.lock manca o non si legge: le versioni non sono inchiodate (bun install lo crea; si committa)"] };
     const details = [];
-    for (const [name, v] of pk) {
-      if (v.link) continue;
-      if (!v.resolved) {
-        details.push(`${name}: senza "resolved"`);
+    for (const [key, entry] of pk) {
+      const [spec, registry] = entry;
+      const version = String(spec).slice(String(spec).lastIndexOf("@") + 1);
+      if (!/^\d+\.\d+\.\d+/.test(version)) {
+        details.push(`${key}: viene da "${spec}" invece che dal registro npm`);
         continue;
       }
-      if (!v.resolved.startsWith(REGISTRY)) details.push(`${name}: viene da ${v.resolved} invece che dal registro npm`);
-      if (!v.integrity) details.push(`${name}: senza "integrity" (nessuna verifica del contenuto scaricato)`);
+      if (registry !== "" && !String(registry).startsWith(REGISTRY)) details.push(`${key}: viene da ${registry} invece che dal registro npm`);
+      if (!/^sha(256|384|512)-/.test(String(entry.at(-1)))) details.push(`${key}: senza impronta di integrità (nessuna verifica del contenuto scaricato)`);
     }
     return { count: details.length, details: details.slice(0, 40), note: `${pk.length} pacchetti nel lockfile` };
   },
@@ -60,8 +75,16 @@ const installScripts = {
   run() {
     const pk = lockPackages();
     if (!pk) return { count: 0, details: [], note: "nessun lockfile" };
+    // bun.lock non registra gli script: si leggono i package.json installati. I pacchetti opzionali
+    // di un'altra piattaforma non sono installati, quindi qui non contano.
+    if (!existsSync(path.join(ROOT, "node_modules"))) return { count: 1, details: ["node_modules manca: senza i pacchetti installati gli script non si possono contare (bun install --frozen-lockfile)"] };
     const ack = acknowledgedInstallScripts();
-    const wanting = pk.filter(([, v]) => v.hasInstallScript).map(([k]) => k.replace(/^.*node_modules\//, ""));
+    const wanting = [];
+    for (const [key, [spec]] of pk) {
+      const dir = installDir(key);
+      const scripts = readJSON(path.join(dir, "package.json"), {})?.scripts ?? {};
+      if (scripts.preinstall || scripts.install || scripts.postinstall || existsSync(path.join(dir, "binding.gyp"))) wanting.push(String(spec).slice(0, String(spec).lastIndexOf("@")));
+    }
     const details = [];
     for (const name of new Set(wanting)) if (!ack.has(name)) details.push(`"${name}" ha uno script di installazione e non è riconosciuto nella sezione "Script di installazione" di DEPENDENCIES.md`);
     const npmrc = path.join(ROOT, ".npmrc");

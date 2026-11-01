@@ -29,7 +29,11 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
+
+      - name: Bun (version from packageManager in package.json; installs packages, Node runs the code)
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
 
       - name: Go (to build gitleaks from a pinned, checksum-verified module)
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -44,8 +48,8 @@ jobs:
           go install github.com/zricethezav/gitleaks/v8@v8.30.1
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
 
-      - name: Dependencies (engine-strict, ignore-scripts from .npmrc)
-        run: npm ci
+      - name: Dependencies (ignore-scripts from .npmrc, minimumReleaseAge from bunfig.toml)
+        run: bun install --frozen-lockfile
 
       - name: Judges
         run: ./judge/judge.sh

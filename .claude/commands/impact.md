@@ -37,7 +37,7 @@ l'analisi d'impatto. Il tuo contributo è commentarlo, non sostituirlo.
 
 **Delta della mappa** · moduli nuovi, rimossi, archi nuovi in `allowed_deps`, `exposes` nuovi. Oppure "nessun delta" (i giudici lo verificheranno).
 
-**Delta della superficie d'attacco** · nuovi punti d'ingresso, nuovi dati esposti, nuove dipendenze. Per ogni dato esposto: esiste uno scenario di autorizzazione? Se no, proponilo. Per ogni dipendenza nuova: esiste nel registro, da quanto, con quale repository (`npm view <nome> time.created repository.url`).
+**Delta della superficie d'attacco** · nuovi punti d'ingresso, nuovi dati esposti, nuove dipendenze. Per ogni dato esposto: esiste uno scenario di autorizzazione? Se no, proponilo. Per ogni dipendenza nuova: esiste nel registro, da quanto, con quale repository (`bun info <nome> time.created`, `bun info <nome> repository.url`).
 
 **Se la modifica tocca un LLM** (aggiunge o cambia una chiamata a un modello, uno strumento che il modello può chiamare, un contenuto che entra nel prompt) · rispondi alle sei domande di `security/AI.md`, "Domande che /impact fa", e proponi gli scenari `S-AI-*` che mancano.
 

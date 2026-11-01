@@ -28,7 +28,7 @@
 
 ## Script di installazione
 
-`.npmrc` ha `ignore-scripts=true`: nessuno script di installazione gira. Il giudice `install-scripts` pretende che ogni pacchetto (anche transitivo) che *vorrebbe* eseguirne uno sia riconosciuto qui. Riconoscere non è abilitare: resta spento finché la persona non lo installa apposta con `npm ci --ignore-scripts=false` dopo averne letto lo script.
+`.npmrc` ha `ignore-scripts=true`: nessuno script di installazione gira. Il giudice `install-scripts` pretende che ogni pacchetto (anche transitivo) che *vorrebbe* eseguirne uno sia riconosciuto qui. Riconoscere non è abilitare: resta spento finché la persona non lo abilita apposta con `bun pm trust <pacchetto>` dopo averne letto lo script.
 
 | Pacchetto | Cosa farebbe lo script | Serve? |
 |---|---|---|
@@ -39,5 +39,6 @@
 
 | Strumento | Perché |
 |---|---|
+| bun | Installa e controlla le dipendenze (`bun install`, `bun audit`, `bunx`); il codice gira su Node (D-004). |
 | semgrep | Cerca i pattern vietati di `security/FORBIDDEN.md`. |
 | gitleaks | Cerca segreti nel repo. |

@@ -187,12 +187,12 @@ const surface = {
 const smoke = {
   id: "smoke",
   title: "Il programma parte",
-  what: "`npm run smoke` termina con esito 0 entro 20 secondi (avvio reale, non solo compilazione)",
+  what: "`bun run smoke` termina con esito 0 entro 20 secondi (avvio reale, non solo compilazione)",
   kind: "zero",
   run() {
     const pkg = readJSON(path.join(ROOT, "package.json"), {});
     if (!pkg.scripts?.smoke) return { count: 1, details: ['manca lo script "smoke" in package.json (per un CLI: eseguirlo con argomenti innocui; per un servizio: avviare, interrogare /health, fermare)'] };
-    const r = run("npm", ["run", "--silent", "smoke"], { timeout: 20000, env: { ...process.env, NODE_ENV: "test", FORCE_COLOR: "0" } });
+    const r = run("bun", ["run", "--silent", "smoke"], { timeout: 20000, env: { ...process.env, NODE_ENV: "test", FORCE_COLOR: "0" } });
     if (r.code === 0) return { count: 0, details: [], note: (r.out.trim().split("\n").at(-1) ?? "").slice(0, 120) };
     const tail = (r.err || r.out).trim().split("\n").slice(-8);
     return { count: 1, details: [r.code === -1 ? "timeout o avvio fallito" : `uscita con codice ${r.code}`, ...tail] };

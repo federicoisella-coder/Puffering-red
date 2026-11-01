@@ -3,7 +3,7 @@
 # Ogni workspace parte con i soli file tracciati da git: il setup li rende eseguibili.
 [scripts]
 setup = """
-npm ci
+bun install --frozen-lockfile
 ./judge/judge.sh --tools
 """
 run_mode = "concurrent"
@@ -15,10 +15,10 @@ default = true
 icon = "scale"
 
 [scripts.run.test-watch]
-command = "npx vitest"
+command = "bunx --no-install vitest"
 icon = "test-tube"
 
 [scripts.run.dev]
-command = "PORT=$CONDUCTOR_PORT npx tsx src/app/main.ts"
+command = "PORT=$CONDUCTOR_PORT bunx --no-install tsx src/app/main.ts"
 available_in = [ "local" ]
 icon = "play"

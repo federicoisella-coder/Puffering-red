@@ -7,7 +7,7 @@
 Fase 0 · Fondamenta — completata.
 
 ## Ultimo lavoro
-Template iniziale: tre moduli di esempio, due requisiti, due scenari (uno attivo, uno in bozza), giudici verdi.
+Passaggio a bun come gestore dei pacchetti (D-004): fatto, file protetti compresi (elenco in `intent/CHANGE.md`), lucchetto riconosciuto dalla persona, giudici verdi.
 
 ## Domande aperte
 (nessuna)

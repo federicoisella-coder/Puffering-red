@@ -1,0 +1,4 @@
+# bun come gestore dei pacchetti (D-004). Gli script di installazione restano spenti da .npmrc (ignore-scripts=true).
+[install]
+# Non installare versioni pubblicate da meno di 7 giorni: un pacchetto compromesso di solito viene scoperto e ritirato prima.
+minimumReleaseAge = 604800 # 7 giorni, in secondi

@@ -39,12 +39,13 @@ const PROTECTED = [
   /^\.npmrc$/,
   /^\.github\//,
   /^package\.json$/,
-  /^package-lock\.json$/,
+  /^bun\.lock$/,
+  /^bunfig\.toml$/,
   /^Dockerfile$/,
   /^docker-compose.*\.ya?ml$/,
 ];
 
-const PROTECTED_RE = String.raw`(judge/|tsconfig(\.base)?\.json|eslint\.config|knip\.json|\.dependency-cruiser|\.jscpd|vitest\.config|CLAUDE\.md|AGENTS\.md|FORBIDDEN\.md|REVIEW_MANDATE\.md|security/AI\.md|security/semgrep|\.claude/|\.conductor/|\.mcp\.json|\.node-version|\.npmrc|\.github/)`;
+const PROTECTED_RE = String.raw`(judge/|tsconfig(\.base)?\.json|eslint\.config|knip\.json|\.dependency-cruiser|\.jscpd|vitest\.config|CLAUDE\.md|AGENTS\.md|FORBIDDEN\.md|REVIEW_MANDATE\.md|security/AI\.md|security/semgrep|\.claude/|\.conductor/|\.mcp\.json|\.node-version|\.npmrc|bunfig\.toml|\.github/)`;
 const SECRET_PATHS = String.raw`(\.env\b(?!\.example)|\.ssh|\.aws|\.gnupg|\.kube|\.netrc|\.npmrc|\.docker/config|\.config/gh|\.config/gcloud|id_rsa|id_ed25519|\.pem\b|\.key\b|Keychains)`;
 
 const FORBIDDEN_COMMANDS = [

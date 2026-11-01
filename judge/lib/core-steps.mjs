@@ -25,6 +25,7 @@ export const LOCKED_FILES = [
   ".mcp.json",
   ".node-version",
   ".npmrc",
+  "bunfig.toml",
   "tsconfig.base.json",
   "tsconfig.json",
   "eslint.config.js",
@@ -77,8 +78,6 @@ const nodeVersion = {
     const pkg = readJSON(path.join(ROOT, "package.json"), {});
     const engines = pkg.engines?.node ?? "";
     if (!engines.includes(major)) details.push(`engines.node in package.json è "${engines}", non concorda con .node-version (${major})`);
-    const npmrc = path.join(ROOT, ".npmrc");
-    if (!existsSync(npmrc) || !/^\s*engine-strict\s*=\s*true/m.test(readFileSync(npmrc, "utf8"))) details.push(".npmrc senza engine-strict=true: npm non rifiuterebbe una versione sbagliata");
     return { count: details.length, details, note: `Node ${process.versions.node}, dichiarato ${major}` };
   },
 };
@@ -177,7 +176,7 @@ const depsJustified = {
       if (m) justified.add(m[1].trim());
     }
     for (const n of names) if (!justified.has(n)) details.push(`"${n}" è installato ma non ha una riga in DEPENDENCIES.md`);
-    const extra = [...justified].filter((n) => !names.includes(n) && !["Pacchetto", "Strumento", "semgrep", "gitleaks"].includes(n) && !/^-+$/.test(n));
+    const extra = [...justified].filter((n) => !names.includes(n) && !["Pacchetto", "Strumento", "bun", "semgrep", "gitleaks"].includes(n) && !/^-+$/.test(n));
     const note = extra.length ? `avviso: in DEPENDENCIES.md ma non installati: ${extra.join(", ")}` : `${names.length} pacchetti, tutti giustificati`;
     return { count: details.length, details, note };
   },

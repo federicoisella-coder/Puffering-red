@@ -2,7 +2,7 @@
 model: sonnet
 description: Trasforma uno scenario in linguaggio naturale in un test che lo cita per ID
 argument-hint: [S-xxx, oppure lo scenario in Dato/Quando/Allora]
-allowed-tools: Bash(node judge/lib/scenario-hash.mjs *), Bash(npm test *), Read, Edit, Write
+allowed-tools: Bash(node judge/lib/scenario-hash.mjs *), Bash(bun run test *), Read, Edit, Write
 ---
 
 Scenario: $ARGUMENTS
@@ -25,7 +25,7 @@ Scenario: $ARGUMENTS
    titolo: `describe("S-001 · Saluto per nome", …)`. Il test importa dalla superficie pubblica del modulo (`src/<modulo>/index.ts`).
    Un `it` per ogni blocco Dato/Quando/Allora, con il testo dello scenario come nome del test. Nessuna logica nel test
    che non sia nello scenario: se per testarlo serve qualcosa che lo scenario non dice, è una domanda per la persona.
-3. Esegui `npm test -- tests/S-xxx.test.ts`. Se la funzionalità non esiste ancora, il test deve **fallire**
+3. Esegui `bun run test tests/S-xxx.test.ts` (mai `bun test`: avvia il runner di bun, non vitest). Se la funzionalità non esiste ancora, il test deve **fallire**
    per il motivo giusto (la funzionalità manca), non per un errore del test. Dillo esplicitamente: "fallisce perché X
    non esiste ancora: è corretto".
 4. Porta lo scenario in stato `attivo`.

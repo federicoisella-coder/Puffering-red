@@ -64,7 +64,7 @@ Non serve saper scrivere codice. Serve capire cosa dicono gli strumenti.
 
 **zod** · La libreria che controlla a runtime che i dati in arrivo da fuori (richieste, file, ambiente) abbiano la forma attesa. Il compilatore controlla dentro; zod controlla ai bordi.
 
-**Audit (delle dipendenze)** · Controllo delle vulnerabilità note nei pacchetti installati (`npm audit`). Una vulnerabilità alta o critica ferma il verdetto.
+**Audit (delle dipendenze)** · Controllo delle vulnerabilità note nei pacchetti installati (`bun audit`). Una vulnerabilità alta o critica ferma il verdetto.
 
 **Supply chain** · Il rischio che un pacchetto che installi contenga codice malevolo, o che un nome inventato dal modello sia stato registrato da qualcuno con dentro malware. L'unica difesa è non aggiungere dipendenze senza una ragione e un controllo.
 
@@ -80,7 +80,7 @@ Non serve saper scrivere codice. Serve capire cosa dicono gli strumenti.
 
 **Prompt injection** · Istruzioni nascoste in un contenuto (un file, una pagina, un documento caricato, la descrizione di uno strumento) che cercano di far fare al modello qualcosa che la persona non ha chiesto. Difesa: il contenuto è dato, mai istruzione; l'output del modello è non fidato; le azioni con conseguenze passano da un'approvazione umana.
 
-**Slopsquatting** · Il modello suggerisce un nome di pacchetto plausibile ma inesistente; qualcuno lo registra con dentro codice malevolo; il prossimo che lo installa è compromesso. Difesa: `deps-provenance` (età minima nel registro), `npm install` che chiede conferma, una riga in `DEPENDENCIES.md` prima di installare.
+**Slopsquatting** · Il modello suggerisce un nome di pacchetto plausibile ma inesistente; qualcuno lo registra con dentro codice malevolo; il prossimo che lo installa è compromesso. Difesa: `deps-provenance` (età minima nel registro), bun che rifiuta le versioni pubblicate da meno di 7 giorni (`bunfig.toml`), `bun add` che chiede conferma, una riga in `DEPENDENCIES.md` prima di installare.
 
 **MCP** · Un protocollo con cui il modello usa strumenti esterni (database, servizi, browser). La definizione di uno strumento è testo che il modello legge: può contenere istruzioni nascoste. I server MCP li aggiunge la persona dopo averne letto le definizioni.
 
@@ -92,7 +92,7 @@ Non serve saper scrivere codice. Serve capire cosa dicono gli strumenti.
 
 **LTS (Node)** · Le versioni pari di Node (22, 24, 26…) diventano "Long Term Support" ogni ottobre e ricevono patch per anni; le dispari vivono sei mesi. Il template dichiara la maggiore della linea LTS in `.node-version`; le patch dentro la linea arrivano da sole.
 
-**Script di installazione** · Comandi che un pacchetto npm esegue mentre lo installi (`preinstall`, `postinstall`). Un vettore classico di supply chain: `.npmrc` li disattiva (`ignore-scripts=true`); i pochi pacchetti che ne hanno bisogno li abiliti tu.
+**Script di installazione** · Comandi che un pacchetto npm esegue mentre lo installi (`preinstall`, `postinstall`). Un vettore classico di supply chain: `.npmrc` li disattiva (`ignore-scripts=true`, bun lo legge); i pochi pacchetti che ne hanno bisogno li abiliti tu.
 
 **Perimetro (scope)** · I moduli che una modifica dichiara di toccare, scritti da `/impact` in `intent/CHANGE.md`. Il giudice `scope` boccia ogni file toccato in `src/` fuori dal perimetro: allargarlo in silenzio non è possibile, va chiesto.
 
@@ -104,7 +104,7 @@ Non serve saper scrivere codice. Serve capire cosa dicono gli strumenti.
 
 **Inchiodare (una action)** · Riferire una GitHub Action a un commit preciso (40 caratteri) invece che a un'etichetta come `v7`, che chi la pubblica può spostare su altro codice.
 
-**Lockfile** · `package-lock.json`: l'elenco esatto di ogni pacchetto installato, con versione, origine e impronta. Il giudice `lockfile-registry` pretende che tutto venga dal registro npm e abbia l'impronta; `deps-transitive` ne conta le righe.
+**Lockfile** · `bun.lock`: l'elenco esatto di ogni pacchetto installato, con versione, origine e impronta. Il giudice `lockfile-registry` pretende che tutto venga dal registro npm e abbia l'impronta; `deps-transitive` ne conta le righe.
 
 **Registro delle azioni (audit)** · `~/.judge-audit/<progetto>.jsonl`: cosa ha fatto il modello, quando, e cosa ha provato a fare ed è stato bloccato. Non contiene l'output dei comandi (potrebbe contenere segreti).
 

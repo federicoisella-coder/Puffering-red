@@ -13,7 +13,7 @@ const fence = (lang, body) => `\`\`\`${lang}\n${body.trim()}\n\`\`\``;
 
 const files = git(["diff", "--name-status", base]).trim();
 const untracked = git(["ls-files", "--others", "--exclude-standard"]).trim();
-const diff = git(["diff", base, "--", ".", ":(exclude)package-lock.json", ":(exclude)map/MAP.md", ":(exclude)VERDICT.md"]).trim();
+const diff = git(["diff", base, "--", ".", ":(exclude)bun.lock", ":(exclude)map/MAP.md", ":(exclude)VERDICT.md"]).trim();
 const mapDelta = git(["diff", base, "--", "map/MAP.yaml"]).trim();
 
 // Scenari toccati: quelli citati nei test cambiati o nelle righe cambiate di SCENARIOS.md

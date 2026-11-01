@@ -3,7 +3,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { OUT, ROOT, readJSON, run, which, writeJSON } from "../lib/util.mjs";
 
-const npx = (args) => run("npx", ["--no-install", ...args]);
+const bunx = (args) => run("bunx", ["--no-install", ...args]);
 
 export const REQUIRED_TS_FLAGS = {
   strict: true,
@@ -22,6 +22,7 @@ export const REQUIRED_TS_FLAGS = {
 };
 
 export const tools = [
+  { bin: "bun", how: "brew install oven-sh/bun/bun" },
   { bin: "semgrep", how: "brew install semgrep   (oppure: pip install semgrep)" },
   { bin: "gitleaks", how: "brew install gitleaks" },
 ];
@@ -32,7 +33,7 @@ const configFlags = {
   what: "I flag di severità sono accesi nella configurazione effettiva (tsc --showConfig), non solo nel file",
   kind: "zero",
   run() {
-    const r = npx(["tsc", "--showConfig"]);
+    const r = bunx(["tsc", "--showConfig"]);
     if (r.code !== 0) return { count: 1, details: ["tsc --showConfig non riesce: " + (r.err || r.out).trim().slice(0, 300)] };
     const cfg = JSON.parse(r.out).compilerOptions ?? {};
     const details = [];
@@ -49,7 +50,7 @@ const typecheck = {
   what: "Zero errori di tipo (tsc --noEmit)",
   kind: "zero",
   run() {
-    const r = npx(["tsc", "--noEmit", "--pretty", "false"]);
+    const r = bunx(["tsc", "--noEmit", "--pretty", "false"]);
     const lines = (r.out + r.err).split("\n").filter((l) => /error TS\d+/.test(l));
     return { count: lines.length, details: lines.slice(0, 40) };
   },
@@ -61,7 +62,7 @@ const lint = {
   what: "Zero errori e avvisi eslint (any, cast, pattern pericolosi, regole severe sui tipi)",
   kind: "zero",
   run() {
-    const r = npx(["eslint", "src", "tests", "--format", "json", "--max-warnings", "0"]);
+    const r = bunx(["eslint", "src", "tests", "--format", "json", "--max-warnings", "0"]);
     let results;
     try {
       results = JSON.parse(r.out);
@@ -86,7 +87,7 @@ const deadcode = {
   what: "Zero export, file, tipi e dipendenze inutilizzati (knip)",
   kind: "ratchet",
   run() {
-    const r = npx(["knip", "--reporter", "json", "--no-progress"]);
+    const r = bunx(["knip", "--reporter", "json", "--no-progress"]);
     let data;
     try {
       data = JSON.parse(r.out);
@@ -126,7 +127,7 @@ const depsMap = {
   what: "Ogni import tra moduli è un arco permesso in map/MAP.yaml; niente cicli (dependency-cruiser)",
   kind: "ratchet",
   run() {
-    const r = npx(["depcruise", "src", "--config", ".dependency-cruiser.cjs", "--output-type", "json"]);
+    const r = bunx(["depcruise", "src", "--config", ".dependency-cruiser.cjs", "--output-type", "json"]);
     let data;
     try {
       data = JSON.parse(r.out);
@@ -147,7 +148,7 @@ const duplication = {
   run() {
     const outDir = path.join(OUT, "jscpd");
     rmSync(outDir, { recursive: true, force: true });
-    const r = npx(["jscpd", "src", "--config", ".jscpd.json", "--output", outDir, "--silent"]);
+    const r = bunx(["jscpd", "src", "--config", ".jscpd.json", "--output", outDir, "--silent"]);
     const report = readJSON(path.join(outDir, "jscpd-report.json"));
     if (!report) return { count: 1, details: ["jscpd non ha prodotto il report: " + (r.err || r.out).trim().slice(0, 300)] };
     const dups = report.duplicates ?? [];
@@ -209,24 +210,33 @@ const secrets = {
 const audit = {
   id: "audit",
   title: "Vulnerabilità nelle dipendenze",
-  what: "Zero vulnerabilità alte o critiche (npm audit)",
+  what: "Zero vulnerabilità alte o critiche (bun audit)",
   kind: "zero",
   run() {
-    const r = run("npm", ["audit", "--json", "--audit-level=high"]);
+    // bun audit --json: { "<pacchetto>": [ { severity, title, url, vulnerable_versions }, ... ] }. Si conta per pacchetto.
+    const r = run("bun", ["audit", "--json"]);
     let data;
     try {
       data = JSON.parse(r.out);
     } catch {
-      return { count: 1, details: ["npm audit non ha prodotto JSON (rete?): " + (r.err || r.out).trim().slice(0, 300)] };
+      return { count: 1, details: ["bun audit non ha prodotto JSON (rete?): " + (r.err || r.out).trim().slice(0, 300)] };
     }
-    if (data.error) return { count: 1, details: [`npm audit: ${data.error.summary ?? data.error.code}`] };
-    const v = data.metadata?.vulnerabilities ?? {};
-    const count = (v.high ?? 0) + (v.critical ?? 0);
-    const details = Object.entries(data.vulnerabilities ?? {})
-      .filter(([, x]) => x.severity === "high" || x.severity === "critical")
-      .slice(0, 40)
-      .map(([name, x]) => `${name}: ${x.severity}${x.fixAvailable ? " (correzione disponibile)" : ""}`);
-    return { count, details, note: `moderate: ${v.moderate ?? 0}, low: ${v.low ?? 0}` };
+    // bun esce con 1 per una vulnerabilità di qualunque gravità (--audit-level non cambia l'uscita): l'uscita da sola
+    // non distingue un errore. Lo distingue la forma: un errore del registro non è un elenco di avvisi per pacchetto.
+    const entries = data && typeof data === "object" && !Array.isArray(data) ? Object.entries(data) : null;
+    if (!entries || entries.some(([, a]) => !Array.isArray(a)) || (r.code !== 0 && entries.length === 0)) {
+      return { count: 1, details: ["audit non riuscito: " + (r.out || r.err).trim().slice(0, 300)] };
+    }
+    const RANK = { low: 1, moderate: 2, high: 3, critical: 4 };
+    const v = { low: 0, moderate: 0, high: 0, critical: 0 };
+    const details = [];
+    for (const [name, advisories] of entries) {
+      const worst = advisories.reduce((w, a) => ((RANK[a.severity] ?? 0) > (RANK[w?.severity] ?? 0) ? a : w), null);
+      if (!worst || !(worst.severity in v)) continue;
+      v[worst.severity]++;
+      if (RANK[worst.severity] >= RANK.high && details.length < 40) details.push(`${name}: ${worst.severity} — ${worst.title} (${worst.url})`);
+    }
+    return { count: v.high + v.critical, details, note: `moderate: ${v.moderate}, low: ${v.low}` };
   },
 };
 
@@ -248,19 +258,14 @@ const depsProvenance = {
     for (const name of Object.keys(all)) {
       let info = cache[name];
       if (!info || Date.now() - (info.checkedAt ?? 0) > 7 * 86400e3) {
-        const r = run("npm", ["view", name, "time.created", "repository.url", "--json"]);
-        if (r.code !== 0 || !r.out.trim()) {
-          details.push(`"${name}": non trovato nel registro o rete assente (${(r.err || "").trim().split("\n")[0].slice(0, 120)})`);
+        // bun info legge un campo per chiamata; un campo assente esce con errore.
+        const created = run("bun", ["info", name, "time.created"]);
+        if (created.code !== 0 || !created.out.trim()) {
+          details.push(`"${name}": non trovato nel registro o rete assente (${(created.err || "").trim().split("\n")[0].slice(0, 120)})`);
           continue;
         }
-        let data;
-        try {
-          data = JSON.parse(r.out);
-        } catch {
-          details.push(`"${name}": risposta del registro non leggibile`);
-          continue;
-        }
-        info = { created: data["time.created"] ?? null, repository: data["repository.url"] ?? null, checkedAt: Date.now() };
+        const repo = run("bun", ["info", name, "repository.url"]);
+        info = { created: created.out.trim(), repository: repo.code === 0 && repo.out.trim() ? repo.out.trim() : null, checkedAt: Date.now() };
         cache[name] = info;
       }
       checked++;
@@ -286,7 +291,7 @@ const tests = {
   run() {
     const report = path.join(OUT, "vitest.json");
     rmSync(report, { force: true });
-    const r = npx(["vitest", "run", "--reporter", "json", "--outputFile", report]);
+    const r = bunx(["vitest", "run", "--reporter", "json", "--outputFile", report]);
     const data = readJSON(report);
     if (!data) return { count: 1, details: ["vitest non ha prodotto il report: " + (r.err || r.out).trim().slice(0, 300)] };
     const details = [];

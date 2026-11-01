@@ -19,7 +19,7 @@ const moduleOf = (p) => (p.startsWith("tests/") ? "tests" : (p.match(/^src\/([^/
 let graph = null;
 function loadGraph() {
   if (graph) return graph;
-  const r = run("npx", ["--no-install", "depcruise", "src", "tests", "--config", ".dependency-cruiser.cjs", "--output-type", "json"]);
+  const r = run("bunx", ["--no-install", "depcruise", "src", "tests", "--config", ".dependency-cruiser.cjs", "--output-type", "json"]);
   try {
     graph = JSON.parse(r.out).modules ?? [];
   } catch {

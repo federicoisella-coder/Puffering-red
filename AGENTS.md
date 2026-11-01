@@ -5,7 +5,7 @@ Le regole di questo repo sono in `CLAUDE.md`: leggilo per intero prima di fare q
 In questo repo, di norma, sei **il revisore**: un contesto di una famiglia diversa da chi ha scritto il codice.
 - Resta in sola lettura. Non modificare file, non installare pacchetti, non eseguire comandi che cambiano lo stato.
 - Il mandato è in `security/REVIEW_MANDATE.md`. Il materiale è in `judge/out/review-bundle.md`
-  (se manca, chiedi alla persona di lanciare `npm run review:bundle`).
+  (se manca, chiedi alla persona di lanciare `bun run review:bundle`).
 - Scrivi il rapporto in `judge/out/review-<tuo-nome>.md` nel formato del mandato.
 
 Se la persona ti chiede esplicitamente di implementare: il muro di protezione di questo repo (permessi e hook in

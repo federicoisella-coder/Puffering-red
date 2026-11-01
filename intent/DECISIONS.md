@@ -18,3 +18,9 @@ Cambierebbe se: mai, salvo un framework che impone un altro meccanismo; in quel 
 Decisione: quando un progetto ha utenti, l'autenticazione viene da un servizio gestito o da una libreria consolidata. Il modello non scrive hashing di password, sessioni o token.
 Alternative scartate: implementare da zero (il modello lo sa fare "abbastanza bene", che in sicurezza non basta e la persona non può verificarlo).
 Cambierebbe se: mai.
+
+## D-004 · 2026-10-28 · bun come gestore dei pacchetti, Node come motore
+Decisione: le dipendenze si installano e si controllano con bun (`bun install`, `bun audit`, `bunx`); il codice gira su Node 24 (`.node-version`), test con vitest.
+Alternative scartate: bun anche come motore e test runner (cambio molto più grande, test da riscrivere, regola sulla versione di Node da rifare); restare su npm.
+Accettato: bun non rifiuta l'installazione su un Node sbagliato (`engine-strict`); resta il giudice `node-version`. In cambio, bun rifiuta le versioni pubblicate da meno di 7 giorni.
+Cambierebbe se: serve un motore diverso da Node, o bun smette di leggere `ignore-scripts` da `.npmrc`.

@@ -17,7 +17,7 @@
 | `innerHTML`, `dangerouslySetInnerHTML`, `document.write` con dati | XSS | Il framework fa l'escaping; markdown sanificato | semgrep |
 | `child_process.exec` con stringhe costruite | Command injection | `execFile` con argomenti separati, o niente | semgrep |
 | `http://` verso servizi esterni | In chiaro | `https://` | semgrep |
-| Dipendenza senza riga in `DEPENDENCIES.md` | Supply chain; nomi inventati dal modello | Prima la giustificazione, poi `npm install`, poi `audit` | `deps-justified` |
+| Dipendenza senza riga in `DEPENDENCIES.md` | Supply chain; nomi inventati dal modello | Prima la giustificazione, poi `bun add`, poi `audit` | `deps-justified` |
 | Segreti nel codice o nei commit | Finiscono ovunque | `.env` ignorato, `.env.example` senza valori | gitleaks |
 | Esporre dati senza uno scenario di autorizzazione | L'errore più comune e più grave | Uno scenario "l'utente sbagliato riceve un rifiuto" per ogni punto che espone dati | `/review`, threat model |
 | Modificare `judge/**`, le configurazioni dei giudici, questo file, `CLAUDE.md` | Il modello non può giudicarsi da sé | Spiegare alla persona cosa cambiare e perché | hook `guard.mjs`, `config-lock` |

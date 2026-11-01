@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.3.11",
   "engines": {
     "node": "^24"
   },
@@ -16,7 +17,7 @@
     "deadcode": "knip --no-progress",
     "dup": "jscpd src --config .jscpd.json",
     "graph": "depcruise src --config .dependency-cruiser.cjs --output-type err",
-    "outdated": "npm outdated",
+    "outdated": "bun outdated",
     "smoke": "tsx src/app/main.ts smoke-test",
     "review:bundle": "node judge/lib/review-bundle.mjs"
   },

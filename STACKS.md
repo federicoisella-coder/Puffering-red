@@ -38,13 +38,13 @@ Un pacchetto è una cartella `judge/packs/<nome>.mjs` più i file di configurazi
 | `duplication` | `jscpd` | Duplicazione sotto la baseline |
 | `forbidden` | `semgrep` con `security/semgrep/` (forbidden, web, ai, logging) | Zero pattern vietati: eval, SQL grezzo, crypto in casa, TLS spento, env fuori da config; SSRF, path traversal, cookie, CORS, JWT, casualità debole; output LLM in punti pericolosi, strumenti non validati, segreti nel prompt; segreti e campi sensibili nei log |
 | `secrets` | `gitleaks` | Zero segreti nel repo |
-| `audit` | `npm audit` | Zero vulnerabilità alte o critiche |
-| `deps-provenance` | `npm view` | Ogni pacchetto esiste da ≥90 giorni e ha un repository (contro i nomi inventati) |
+| `audit` | `bun audit` | Zero vulnerabilità alte o critiche |
+| `deps-provenance` | `bun info` | Ogni pacchetto esiste da ≥90 giorni e ha un repository (contro i nomi inventati) |
 | `tests` | `vitest` | Tutti i test passano |
 
 **Giudici della catena** (in ogni pacchetto): `context-budget` (righe caricate a ogni turno e a ogni /impact ↔ budget), `scope` (file toccati ↔ delta dichiarato in `intent/CHANGE.md`), `requirements` (requisito ↔ scenario), `scenario-sync` (impronta dello scenario nel test), `surface` (rotte nel codice ↔ `exposes` ↔ threat model), `smoke` (il programma parte), `ci-pinned` (action inchiodate a un commit, versione di Node dal file).
 
-**Giudici della filiera** (in ogni pacchetto): `lockfile-registry` (ogni pacchetto dal registro npm con impronta di integrità), `install-scripts` (ogni pacchetto con script di installazione è riconosciuto; `.npmrc` li tiene spenti), `env-contract` (schema zod ↔ `.env.example`), `deps-transitive` (cricchetto sul totale dei pacchetti installati).
+**Giudici della filiera** (in ogni pacchetto): `lockfile-registry` (ogni pacchetto di `bun.lock` dal registro npm con impronta di integrità), `install-scripts` (ogni pacchetto con script di installazione è riconosciuto; `.npmrc` li tiene spenti), `env-contract` (schema zod ↔ `.env.example`), `deps-transitive` (cricchetto sul totale dei pacchetti installati).
 
 **Giudici del core** (in ogni pacchetto): `node-version` (runtime ↔ `.node-version`), `config-lock` (hash delle configurazioni), `map` (mappa ↔ cartelle ↔ requisiti), `specs` (scenari ↔ test), `deps-justified` (dipendenze ↔ `DEPENDENCIES.md`), `escape-hatches` (commenti che zittiscono gli strumenti), `hidden-chars` (caratteri invisibili), `test-count` (pavimento sul numero di test), `size` (righe e dipendenze ↔ budget).
 

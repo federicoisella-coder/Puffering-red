@@ -20,7 +20,7 @@ if (args.has("--tools")) {
     if (!ok) missing++;
     console.log(`${ok ? "✓" : "✗"} ${t.bin}${ok ? "" : `   → ${t.how}`}`);
   }
-  console.log(`${existsSync(path.join(ROOT, "node_modules")) ? "✓" : "✗"} node_modules${existsSync(path.join(ROOT, "node_modules")) ? "" : "   → npm ci"}`);
+  console.log(`${existsSync(path.join(ROOT, "node_modules")) ? "✓" : "✗"} node_modules${existsSync(path.join(ROOT, "node_modules")) ? "" : "   → bun install --frozen-lockfile"}`);
   if (missing) console.log(`\n${missing} strumento/i mancante/i: i giudici corrispondenti risulteranno "mancanti" e il verdetto sarà bocciato.`);
   process.exit(0);
 }
