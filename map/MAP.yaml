@@ -20,34 +20,68 @@
 #                   stdout / stdin / file <percorso> / porta <n> / cron / webhook <nome>
 #
 # Ogni modulo ha un index.ts: gli altri moduli importano solo da lì (giudice: deps-map, regola map:encapsulation).
+#
+# Fase 2 (non ancora qui, D-013): `messages` (lasciare e leggere i messaggi, su Neon) e `config` (la chiave di Neon).
 
 budgets:
-  src_loc: 4000            # righe di codice in src/ (test esclusi)
-  runtime_dependencies: 10 # pacchetti in "dependencies"
-  dev_dependencies: 20     # pacchetti in "devDependencies"
+  src_loc: 3000            # righe in src/ (test esclusi): Fase 1 e Fase 2 stimate in circa 2000, margine per non ritoccarlo
+  runtime_dependencies: 3  # zod, e in Fase 2 il collegamento a Neon; uno di riserva. Nella pagina del visitatore: nessuno
+  dev_dependencies: 15     # gli 11 del template, più vite e sharp (D-006, D-008), due di riserva
   # Il contesto che il modello carica è anch'esso una dimensione che cresce (ICM: "layered context loading").
   always_loaded_lines: 120 # CLAUDE.md: letto a ogni turno
   impact_context_lines: 900 # i file letti da /impact: MAP.yaml, intent/*, THREAT_MODEL, FORBIDDEN, SCENARIOS
 
 modules:
+  catalog:
+    purpose: Legge e valida catalogo.yaml; è il vocabolario comune delle bottiglie (nome, foto, didascalia, pesce palla).
+    surface: parseCatalog(testo) → bottiglie nell'ordine del file, oppure CatalogError con i problemi da correggere.
+    allowed_deps: []
+    reason: [R-002, R-004, R-005]
+    exposes:
+      - file catalogo.yaml — scritto dalla persona, letto a ogni pubblicazione
+
+  photos:
+    purpose: Prepara le foto per la pubblicazione — una conversione web per ogni foto, mai l'originale.
+    surface: planPhotos(bottiglie, file presenti in foto/) → compiti di conversione e foto mancanti.
+    allowed_deps: []
+    reason: [R-004, R-006, R-011]
+    exposes:
+      - file foto/ — gli originali, solo in ingresso
+      - http GET /foto/* — le versioni web, pubbliche per scelta
+
+  scene:
+    purpose: La scena — versione verticale o orizzontale, le bottiglie, il gonfiarsi del pesce palla.
+    surface: chooseScene(schermo), createBottles(catalogo), placeBottles(…), pufferfishFrame(tempo), PUFF_DURATION_MS; mountScene(canvas, bottiglie) disegna e anima, e segnala il tocco.
+    allowed_deps: [catalog]
+    reason: [R-001, R-002, R-005]
+
+  scroll:
+    purpose: La pergamena — cosa mostra quando si apre una bottiglia.
+    surface: scrollContent(bottiglia) → immagine web, didascalia, versione speciale; createScrollView(pagina) la mostra e la chiude.
+    allowed_deps: [catalog]
+    reason: [R-003, R-005]
+
+  stats:
+    purpose: Le statistiche — l'evento per GoatCounter quando si apre una bottiglia, senza dati personali.
+    surface: bottleOpenedEvent(nome della bottiglia) → evento.
+    allowed_deps: []
+    reason: [R-012]
+    exposes:
+      - http POST goatcounter — in uscita, solo il nome della bottiglia aperta
+
   app:
-    purpose: Punto di ingresso. Legge la configurazione, compone i moduli, avvia il programma.
-    surface: main() — nessun altro modulo lo importa.
-    allowed_deps: [config, domain]
-    reason: [R-001, R-002]
+    purpose: Il punto d'ingresso della pagina — mette insieme catalogo, scena, pergamena e statistiche.
+    surface: createApp(catalogo) → bottiglie, open(nome); main.ts avvia la pagina. Nessun altro modulo lo importa.
+    allowed_deps: [catalog, scene, scroll, stats]
+    reason: [R-001, R-003, R-005, R-012]
     exposes:
-      - stdout — il saluto
+      - http GET /* — le pagine e la grafica statiche, servite da Netlify
 
-  domain:
-    purpose: Le regole del saluto. Pura logica, nessun I/O, nessuna dipendenza.
-    surface: greet(name) → testo; rifiuta nomi vuoti.
-    allowed_deps: []
-    reason: [R-001]
-
-  config:
-    purpose: L'unico punto in cui l'ambiente entra nel programma, validato con zod.
-    surface: loadEnv() → oggetto tipizzato; ferma l'avvio con un messaggio chiaro se l'ambiente è malformato.
-    allowed_deps: []
-    reason: [R-002]
+  build:
+    purpose: La pubblicazione — valida il catalogo, verifica le foto, controlla il peso del sito.
+    surface: main da riga di comando (bun run smoke); checkWeights(file) → problemi.
+    allowed_deps: [catalog, photos]
+    reason: [R-004, R-006, R-011]
     exposes:
-      - env PORT, NODE_ENV — porta e modalità, validate con zod
+      - stdout — l'esito della pubblicazione e i problemi da correggere
+      - file public/catalogo.json — il catalogo validato, letto dalla pagina

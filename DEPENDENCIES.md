@@ -24,7 +24,7 @@
 | knip | Trova export, file e dipendenze inutilizzati. | Il dead code resterebbe invisibile. |
 | dependency-cruiser | Verifica il grafo reale delle dipendenze contro la mappa. | La mappa sarebbe documentazione, non un contratto. |
 | jscpd | Misura la duplicazione. | Il boilerplate crescerebbe senza numero. |
-| yaml | Legge `map/MAP.yaml` dai giudici e da `.dependency-cruiser.cjs`. | La mappa non sarebbe leggibile dagli strumenti. |
+| yaml | Legge `map/MAP.yaml` dai giudici e da `.dependency-cruiser.cjs`; legge `catalogo.yaml` durante la pubblicazione (D-007). | La mappa e il catalogo non sarebbero leggibili dagli strumenti. |
 
 ## Script di installazione
 

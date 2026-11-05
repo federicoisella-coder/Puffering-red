@@ -13,12 +13,11 @@
     "lint": "eslint src tests",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dev": "tsx src/app/main.ts",
     "deadcode": "knip --no-progress",
     "dup": "jscpd src --config .jscpd.json",
     "graph": "depcruise src --config .dependency-cruiser.cjs --output-type err",
     "outdated": "bun outdated",
-    "smoke": "tsx src/app/main.ts smoke-test",
+    "smoke": "tsx src/build/main.ts",
     "review:bundle": "node judge/lib/review-bundle.mjs"
   },
   "dependencies": {
