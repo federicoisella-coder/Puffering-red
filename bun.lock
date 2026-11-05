@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "progetto",
+      "name": "sito-pise",
       "dependencies": {
         "zod": "^4.6.7",
       },
