@@ -5,11 +5,42 @@
 > Stato: `attivo` · `rimosso` (resta nel file con la data e il motivo: è il registro di cosa è stato ritirato).
 > I riferimenti vanno in una direzione sola: gli scenari citano i requisiti (`Requisito: R-001`), mai il contrario
 > (giudice `requirements`). Per sapere quali scenari coprono un requisito: `grep "Requisito: R-001" specs/SCENARIOS.md`.
+> I requisiti della Fase 2 (R-007…R-010) sono in `intent/ROADMAP.md`: entrano qui quando la fase parte (D-013).
 
-## R-001 · Saluto per nome
+## R-001 · La scena
 Stato: attivo
-Il programma, dato un nome, produce un saluto che lo contiene. Un nome vuoto non è un errore silenzioso: viene rifiutato.
+Un molo sul mare in pixel art originale, con onde e sole animati. Pensata prima per il telefono in verticale,
+funziona anche sul computer. I pixel restano nitidi: la grafica si ingrandisce solo di un numero intero di volte.
 
-## R-002 · Configurazione validata all'avvio
+## R-002 · Le bottiglie
 Stato: attivo
-Tutto ciò che arriva dall'ambiente (porta, modalità) viene letto una volta sola e validato. Un valore mancante o malformato ferma l'avvio con un messaggio chiaro, invece di produrre un comportamento strano dopo.
+Ogni foto del catalogo è una bottiglia che galleggia. Aggiungere o togliere una foto dal catalogo aggiunge o toglie
+una bottiglia, senza toccare altro.
+
+## R-003 · La pergamena
+Stato: attivo
+Toccando una bottiglia si apre una pergamena con la foto e la didascalia. Si chiude e si torna al mare.
+
+## R-004 · Il catalogo
+Stato: attivo
+Un solo file, `catalogo.yaml`, scritto dalla persona, elenca foto, didascalie e quale bottiglia è il pesce palla.
+Un errore nel file (foto mancante, didascalia vuota, due pesci palla) ferma la pubblicazione con un messaggio che dice
+cosa correggere: niente sito rotto online.
+
+## R-005 · Il pesce palla
+Stato: attivo
+Una bottiglia speciale: si gonfia al tocco e apre la sua foto e il suo testo con effetti speciali.
+
+## R-006 · Foto leggere e senza posizione
+Stato: attivo
+Le foto online sono ridotte per il telefono e senza dati GPS. Gli originali non vanno mai online.
+
+## R-011 · Costo zero garantito
+Stato: attivo
+Tutto gira su piani gratuiti con limite rigido. Il sito resta leggero perché la banda consuma i crediti gratuiti:
+ogni foto online al massimo 300 KB, la scena con il codice al massimo 500 KB.
+
+## R-012 · Statistiche
+Stato: attivo
+La persona sa quante visite ci sono e quali bottiglie vengono aperte, senza cookie, senza banner e senza dati
+personali dei visitatori.
