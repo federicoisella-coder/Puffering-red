@@ -1,0 +1,23 @@
+[
+  {
+    "id": "molo",
+    "photo": "molo.jpg",
+    "webPhoto": "grafica/scene-portrait.png",
+    "caption": "Il molo al tramonto, un posto calmo dove ascoltare il mare.",
+    "pufferfish": false
+  },
+  {
+    "id": "barca",
+    "photo": "barca.jpg",
+    "webPhoto": "grafica/scene-landscape.png",
+    "caption": "Una barca rossa che riposa cullata dalle onde.",
+    "pufferfish": false
+  },
+  {
+    "id": "pesce-palla",
+    "photo": "pesce-palla.png",
+    "webPhoto": "grafica/pufferfish-4.png",
+    "caption": "Sono il pesce palla custode del molo! Mi gonfio quando mi tocchi!",
+    "pufferfish": true
+  }
+]

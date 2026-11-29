@@ -1,8 +1,18 @@
 [build]
-  publish = "public"
+  publish = "."
   functions = "netlify/functions"
 
 [[redirects]]
   from = "/api/messaggi"
   to = "/.netlify/functions/messaggi"
+  status = 200
+
+[[redirects]]
+  from = "/grafica/*"
+  to = "/public/grafica/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/catalogo.json"
+  to = "/public/catalogo.json"
   status = 200
