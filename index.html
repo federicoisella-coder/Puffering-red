@@ -173,20 +173,24 @@
       }
       .pier-action {
         position: fixed;
-        bottom: 16px;
-        right: 16px;
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        max-width: calc(100vw - 28px);
+        min-height: 40px;
         padding: 8px 14px;
-        background: #e6c594;
+        background: #fff8eb;
         color: var(--ink);
         border: 2px solid var(--ink);
-        font: bold 14px/1 ui-monospace, Menlo, monospace;
+        font: bold 13px/1.1 ui-monospace, Menlo, monospace;
         cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
         z-index: 10;
         box-shadow: 2px 2px 0 var(--ink);
       }
       .pier-action:hover,
       .pier-action:focus-visible {
-        background: #f7d8a7;
+        background: #f7e6c4;
       }
       .msg-dialog {
         box-sizing: border-box;
