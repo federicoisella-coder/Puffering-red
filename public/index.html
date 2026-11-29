@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#244a7a" />
+    <title>Il molo</title>
+    <style>
+      :root {
+        --px: 2px; /* one scene pixel in CSS px, set by the scene */
+        --sp: min(var(--px), 3px);
+        --ink: #3b2414;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #244a7a;
+      }
+      #mare {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .scroll-backdrop {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 4vmin;
+        background: rgb(12 22 44 / 0.55);
+      }
+      .scroll-backdrop[hidden] {
+        display: none;
+      }
+      .scroll {
+        position: relative;
+        box-sizing: border-box;
+        width: min(92vw, 520px);
+        max-height: 92dvh;
+        overflow: auto;
+        border-style: solid;
+        border-width: calc(12 * var(--sp)) calc(10 * var(--sp)) calc(14 * var(--sp));
+        border-image: url(/grafica/scroll.png) 12 10 14 fill / calc(12 * var(--sp)) calc(10 * var(--sp)) calc(14 * var(--sp)) / 0 stretch;
+        image-rendering: pixelated;
+        padding: calc(4 * var(--sp)) calc(8 * var(--sp));
+        color: var(--ink);
+        font: 16px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        animation: unroll 0.4s steps(8) both;
+      }
+      .scroll.special {
+        animation: unroll 0.4s steps(8) both, glow 0.9s steps(3) 0.4s infinite alternate;
+      }
+      .scroll.special::before,
+      .scroll.special::after {
+        content: "";
+        position: absolute;
+        width: calc(10 * var(--sp));
+        height: calc(14 * var(--sp));
+        background: url(/grafica/sparkle-3.png) center / contain no-repeat;
+        image-rendering: pixelated;
+        animation: twinkle 0.5s steps(2) infinite;
+      }
+      .scroll.special::before {
+        top: calc(2 * var(--sp));
+        left: calc(4 * var(--sp));
+      }
+      .scroll.special::after {
+        bottom: calc(2 * var(--sp));
+        right: calc(4 * var(--sp));
+        animation-delay: 0.25s;
+      }
+      .scroll-close {
+        position: absolute;
+        top: 0;
+        right: 0;
+        min-width: 44px;
+        min-height: 44px;
+        border: 0;
+        background: none;
+        color: var(--ink);
+        font: bold 24px/1 ui-monospace, Menlo, monospace;
+        cursor: pointer;
+      }
+      .scroll-close:focus-visible {
+        outline: 2px dashed var(--ink);
+        outline-offset: -6px;
+      }
+      .scroll-figure {
+        margin: 0;
+      }
+      .scroll-photo {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 62dvh;
+        object-fit: contain;
+        box-sizing: border-box;
+        border: calc(1 * var(--sp)) solid var(--ink);
+      }
+      .scroll-missing {
+        display: none;
+        margin: 0;
+        aspect-ratio: 4 / 3;
+        place-items: center;
+        border: 2px dashed #a07a4f;
+        color: #7a5634;
+      }
+      .no-photo .scroll-photo {
+        display: none;
+      }
+      .no-photo .scroll-missing {
+        display: grid;
+      }
+      .scroll-caption {
+        margin-top: 0.7em;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      .confetti {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: calc(12 * var(--sp));
+        height: calc(10 * var(--sp));
+        background: url(/grafica/confetti.png) center / contain no-repeat;
+        image-rendering: pixelated;
+        pointer-events: none;
+        animation: burst 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+      }
+      @keyframes unroll {
+        from {
+          clip-path: inset(0 0 100% 0);
+        }
+        to {
+          clip-path: inset(0);
+        }
+      }
+      @keyframes glow {
+        from {
+          filter: drop-shadow(0 0 0 #ffd75e);
+        }
+        to {
+          filter: drop-shadow(0 0 calc(4 * var(--sp)) #ffd75e);
+        }
+      }
+      @keyframes twinkle {
+        50% {
+          opacity: 0.2;
+        }
+      }
+      @keyframes burst {
+        from {
+          transform: translate(-50%, -50%) scale(0.4);
+          opacity: 1;
+        }
+        to {
+          transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r));
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .scroll,
+        .scroll.special,
+        .scroll.special::before,
+        .scroll.special::after {
+          animation: none;
+        }
+      }
+      .pier-action {
+        position: fixed;
+        bottom: 16px;
+        right: 16px;
+        padding: 8px 14px;
+        background: #e6c594;
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        font: bold 14px/1 ui-monospace, Menlo, monospace;
+        cursor: pointer;
+        z-index: 10;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+      .pier-action:hover,
+      .pier-action:focus-visible {
+        background: #f7d8a7;
+      }
+      .msg-dialog {
+        box-sizing: border-box;
+        width: min(90vw, 420px);
+        background: #fbf5e8;
+        border: 3px solid var(--ink);
+        padding: 20px;
+        color: var(--ink);
+        font: 14px/1.4 ui-monospace, Menlo, monospace;
+      }
+      .msg-dialog::backdrop {
+        background: rgb(12 22 44 / 0.6);
+      }
+      .msg-dialog form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .msg-dialog textarea,
+      .msg-dialog input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 2px solid var(--ink);
+        padding: 8px;
+        font: inherit;
+        background: #fff;
+      }
+      .msg-dialog textarea {
+        height: 100px;
+        resize: vertical;
+      }
+      .msg-dialog button[type="submit"] {
+        padding: 8px;
+        background: #2b7a4b;
+        color: #fff;
+        border: 2px solid var(--ink);
+        font: bold 14px inherit;
+        cursor: pointer;
+      }
+      .msg-dialog .close-btn {
+        float: right;
+        background: none;
+        border: 0;
+        font: bold 20px/1 ui-monospace, Menlo, monospace;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .msg-feedback {
+        margin-top: 10px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="mare" aria-label="Un molo sul mare con bottiglie che galleggiano: toccane una per aprirla"></canvas>
+    <button id="btn-scrivi" class="pier-action" type="button">Lancia un messaggio ✉</button>
+
+    <dialog id="dialog-scrivi" class="msg-dialog">
+      <button id="btn-dialog-close" class="close-btn" type="button" aria-label="Chiudi">×</button>
+      <h3 style="margin: 0;">Lancia un messaggio in mare</h3>
+      <p style="margin: 6px 0 12px; font-size: 13px;">Il tuo messaggio galleggerà in una bottiglia verde una volta approvato.</p>
+      <form id="form-messaggio">
+        <label for="msg-testo">Messaggio (massimo 500 caratteri):</label>
+        <textarea id="msg-testo" name="testo" required maxlength="500" placeholder="Scrivi qualcosa..."></textarea>
+        <label for="msg-nome">Il tuo nome (opzionale):</label>
+        <input type="text" id="msg-nome" name="nome" maxlength="50" placeholder="Anonimo" />
+        <button type="submit">Invia al mare</button>
+      </form>
+      <div id="msg-feedback" class="msg-feedback" aria-live="polite"></div>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
