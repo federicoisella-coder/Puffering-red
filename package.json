@@ -21,6 +21,7 @@
     "review:bundle": "node judge/lib/review-bundle.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

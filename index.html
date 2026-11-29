@@ -171,10 +171,94 @@
           animation: none;
         }
       }
+      .pier-action {
+        position: fixed;
+        bottom: 16px;
+        right: 16px;
+        padding: 8px 14px;
+        background: #e6c594;
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        font: bold 14px/1 ui-monospace, Menlo, monospace;
+        cursor: pointer;
+        z-index: 10;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+      .pier-action:hover,
+      .pier-action:focus-visible {
+        background: #f7d8a7;
+      }
+      .msg-dialog {
+        box-sizing: border-box;
+        width: min(90vw, 420px);
+        background: #fbf5e8;
+        border: 3px solid var(--ink);
+        padding: 20px;
+        color: var(--ink);
+        font: 14px/1.4 ui-monospace, Menlo, monospace;
+      }
+      .msg-dialog::backdrop {
+        background: rgb(12 22 44 / 0.6);
+      }
+      .msg-dialog form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .msg-dialog textarea,
+      .msg-dialog input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 2px solid var(--ink);
+        padding: 8px;
+        font: inherit;
+        background: #fff;
+      }
+      .msg-dialog textarea {
+        height: 100px;
+        resize: vertical;
+      }
+      .msg-dialog button[type="submit"] {
+        padding: 8px;
+        background: #2b7a4b;
+        color: #fff;
+        border: 2px solid var(--ink);
+        font: bold 14px inherit;
+        cursor: pointer;
+      }
+      .msg-dialog .close-btn {
+        float: right;
+        background: none;
+        border: 0;
+        font: bold 20px/1 ui-monospace, Menlo, monospace;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .msg-feedback {
+        margin-top: 10px;
+        font-weight: bold;
+      }
     </style>
   </head>
   <body>
     <canvas id="mare" aria-label="Un molo sul mare con bottiglie che galleggiano: toccane una per aprirla"></canvas>
-    <script type="module" src="/src/app/main.ts"></script>
+    <button id="btn-scrivi" class="pier-action" type="button">Lancia un messaggio ✉</button>
+
+    <dialog id="dialog-scrivi" class="msg-dialog">
+      <button id="btn-dialog-close" class="close-btn" type="button" aria-label="Chiudi">×</button>
+      <h3 style="margin: 0;">Lancia un messaggio in mare</h3>
+      <p style="margin: 6px 0 12px; font-size: 13px;">Il tuo messaggio galleggerà in una bottiglia verde una volta approvato.</p>
+      <form id="form-messaggio">
+        <label for="msg-testo">Messaggio (massimo 500 caratteri):</label>
+        <textarea id="msg-testo" name="testo" required maxlength="500" placeholder="Scrivi qualcosa..."></textarea>
+        <label for="msg-nome">Il tuo nome (opzionale):</label>
+        <input type="text" id="msg-nome" name="nome" maxlength="50" placeholder="Anonimo" />
+        <button type="submit">Invia al mare</button>
+      </form>
+      <div id="msg-feedback" class="msg-feedback" aria-live="polite"></div>
+    </dialog>
+
+    <script type="module" src="/public/app.js"></script>
   </body>
 </html>

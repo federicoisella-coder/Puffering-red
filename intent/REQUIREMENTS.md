@@ -44,3 +44,19 @@ ogni foto online al massimo 300 KB, la scena con il codice al massimo 500 KB.
 Stato: attivo
 La persona sa quante visite ci sono e quali bottiglie vengono aperte, senza cookie, senza banner e senza dati
 personali dei visitatori.
+
+## R-007 · Lasciare un messaggio
+Stato: attivo
+Un visitatore scrive un testo (obbligatorio, con lunghezza massima) e, se vuole, un nome.
+
+## R-008 · Approvazione
+Stato: attivo
+Un messaggio diventa visibile a tutti solo dopo che la persona l'ha approvato.
+
+## R-009 · Moderazione
+Stato: attivo
+La persona approva o cancella i messaggi in attesa dal telefono, senza toccare file; solo lei può farlo.
+
+## R-010 · Freno allo spam
+Stato: attivo
+I robot vengono scartati; troppi messaggi dalla stessa fonte in poco tempo vengono rifiutati.

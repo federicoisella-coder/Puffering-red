@@ -1,0 +1,8 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/messaggi"
+  to = "/.netlify/functions/messaggi"
+  status = 200

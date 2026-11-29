@@ -2,11 +2,20 @@
 import type { CatalogEntry } from "../catalog/index.js";
 
 export interface ScrollContent {
-  readonly image: string;
+  readonly image?: string;
   readonly caption: string;
   readonly special: boolean;
+  readonly author?: string;
 }
 
 export function scrollContent(entry: CatalogEntry): ScrollContent {
   return { image: `/${entry.webPhoto}`, caption: entry.caption, special: entry.pufferfish };
+}
+
+export function messageScrollContent(message: { text: string; author?: string }): ScrollContent {
+  return {
+    caption: message.text,
+    special: false,
+    ...(message.author ? { author: message.author } : {}),
+  };
 }

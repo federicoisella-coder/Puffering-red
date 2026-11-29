@@ -127,49 +127,49 @@ Quando la pubblicazione la converte
 Allora il file pubblicato non contiene la posizione né altri metadati, ed è largo al massimo 1600 pixel
 
 ## S-012 · Lasciare un messaggio
-Stato: bozza
+Stato: attivo
 Requisito: R-007
 Dato un visitatore che scrive un testo e, se vuole, un nome
 Quando invia il messaggio
 Allora il messaggio viene salvato in attesa e il visitatore vede un ringraziamento
 
 ## S-013 · Un messaggio in attesa non si vede (autorizzazione)
-Stato: bozza
+Stato: attivo
 Requisito: R-008
 Dato un messaggio in attesa di approvazione
 Quando un visitatore apre il sito
 Allora il messaggio non compare né nella scena né nei dati che il sito scarica
 
 ## S-014 · Un visitatore non può approvarsi da solo (autorizzazione)
-Stato: bozza
+Stato: attivo
 Requisito: R-008
 Dato un visitatore che invia un messaggio dichiarandolo già approvato
 Quando il messaggio viene salvato
 Allora resta comunque in attesa
 
 ## S-015 · Un messaggio con codice resta testo
-Stato: bozza
+Stato: attivo
 Requisito: R-007
 Dato un messaggio che contiene codice HTML o script
 Quando viene mostrato nella sua bottiglia
 Allora appare come testo semplice e non viene mai eseguito
 
 ## S-016 · Solo la persona modera (autorizzazione)
-Stato: bozza
+Stato: attivo
 Requisito: R-009
 Dato chi non è la persona
 Quando prova a vedere, approvare o cancellare i messaggi in attesa
 Allora riceve un rifiuto e i messaggi restano come erano
 
 ## S-017 · Troppi messaggi dalla stessa fonte
-Stato: bozza
+Stato: attivo
 Requisito: R-010
 Dato un indirizzo che ha già inviato il numero massimo di messaggi nella finestra di tempo
 Quando invia un altro messaggio
 Allora riceve un rifiuto (429) e il messaggio non viene salvato
 
 ## S-018 · Le bottiglie-messaggio in mare
-Stato: bozza
+Stato: attivo
 Requisito: R-008
 Dato 30 messaggi approvati
 Quando un visitatore apre il sito

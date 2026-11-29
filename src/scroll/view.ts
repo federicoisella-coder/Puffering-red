@@ -75,9 +75,17 @@ export function createScrollView(host: HTMLElement): ScrollView {
     show: (content, closed) => {
       onClose = closed;
       figure.classList.remove("no-photo");
-      photo.alt = content.caption;
-      photo.src = content.image;
-      caption.textContent = content.caption;
+      if (content.image !== undefined) {
+        photo.style.display = "";
+        missing.style.display = "";
+        photo.alt = content.caption;
+        photo.src = content.image;
+      } else {
+        photo.style.display = "none";
+        missing.style.display = "none";
+      }
+      const authorSuffix = content.author ? `\n— ${content.author}` : "";
+      caption.textContent = `${content.caption}${authorSuffix}`;
       sheet.classList.toggle("special", content.special);
       backdrop.hidden = false;
       close.focus();

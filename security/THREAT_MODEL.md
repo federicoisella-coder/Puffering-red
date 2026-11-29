@@ -5,16 +5,16 @@
 > deve comparire tale e quale nella tabella qui sotto: lo verifica il giudice `surface`.
 
 ## Cosa c'è di prezioso (asset)
-- I crediti gratuiti dei servizi (Netlify, poi Neon): il costo è l'unica vera preoccupazione della persona.
+- I crediti gratuiti dei servizi (Netlify, Neon): il costo è l'unica vera preoccupazione della persona.
 - Le foto originali: possono contenere la posizione GPS; online vanno solo versioni ridotte e senza metadati.
-- (Fase 2) I messaggi in attesa di approvazione: nessun visitatore deve vederli prima del sì della persona.
-- (Fase 2) La chiave del database Neon e gli account della persona (Netlify, GoatCounter, Neon).
+- I messaggi in attesa di approvazione: nessun visitatore deve vederli prima del sì della persona.
+- La chiave del database Neon e gli account della persona (Netlify, GoatCounter, Neon).
 - Fuori ambito per scelta: chi compare nelle foto (responsabilità della persona).
 
 ## Chi potrebbe volerlo (attaccanti) e con quale capacità
 - Chiunque abbia il link: il sito è aperto; può scaricare tutto ciò che è pubblicato e consumare banda.
-- (Fase 2) Un robot di spam: invia messaggi in massa al punto di ingresso pubblico.
-- (Fase 2) Un visitatore malizioso: prova a pubblicare insulti o codice, o ad approvarsi da solo un messaggio.
+- Un robot di spam: invia messaggi in massa al punto di ingresso pubblico.
+- Un visitatore malizioso: prova a pubblicare insulti o codice, o ad approvarsi da solo un messaggio.
 - Un pacchetto npm compromesso, soprattutto quelli che entrano nella pubblicazione (sharp porta binari nativi).
 - Chi trova una chiave finita per sbaglio nel repo.
 
@@ -28,9 +28,9 @@
 | `http POST goatcounter` | stats | — (uscita) | GoatCounter riceve solo il nome della bottiglia aperta, nessun dato personale scritto da noi |
 | `stdout` | build | — | Niente: è l'esito della pubblicazione |
 | `file public/catalogo.json` | build | la pubblicazione | Il catalogo validato per la pagina: nomi delle bottiglie e didascalie, pubblici per scelta |
-| (Fase 2) `http POST /api/messaggi` | messages | nessuno | Inviare un messaggio: sempre in attesa, limite per indirizzo, lunghezza massima, validato con zod |
-| (Fase 2) `http GET /api/messaggi` | messages | nessuno | Leggere solo i messaggi approvati (al massimo 10) |
-| (Fase 2) `env DATABASE_URL` | config | la persona (pannello Netlify) | La chiave di Neon: solo nelle funzioni, mai nella pagina |
+| `http POST /api/messaggi` | messages | nessuno | Inviare un messaggio: sempre in attesa, limite per indirizzo, lunghezza massima, validato con zod |
+| `http GET /api/messaggi` | messages | nessuno | Leggere solo i messaggi approvati (al massimo 10) |
+| `env DATABASE_URL` | config | la persona (pannello Netlify) | La chiave di Neon: solo nelle funzioni, mai nella pagina |
 
 ## Cosa è fidato e cosa no
 - Fidato: il codice nel repo dopo i giudici verdi; `catalogo.yaml` e `foto/` (li scrive la persona, ma vengono comunque validati).
@@ -38,7 +38,7 @@
 
 ## Cosa succede se va male (impatto), in ordine di gravità per la persona
 1. Costi imprevisti: esclusi per costruzione, ogni servizio è su un piano gratuito con limite rigido (D-005, D-009, D-010).
-2. (Fase 2) Un messaggio offensivo pubblicato sul sito: escluso dall'approvazione obbligatoria (R-008).
+2. Un messaggio offensivo pubblicato sul sito: escluso dall'approvazione obbligatoria (R-008).
 3. Una foto originale con la posizione GPS online: esclusa dalla conversione (R-006, D-008).
 4. Sito fermo per crediti esauriti o pausa: accettabile.
 

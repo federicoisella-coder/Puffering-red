@@ -25,7 +25,7 @@
 
 budgets:
   src_loc: 3000            # righe in src/ (test esclusi): Fase 1 e Fase 2 stimate in circa 2000, margine per non ritoccarlo
-  runtime_dependencies: 3  # zod, e in Fase 2 il collegamento a Neon; uno di riserva. Nella pagina del visitatore: nessuno
+  runtime_dependencies: 3  # zod, @neondatabase/serverless, uno di riserva. Nella pagina del visitatore: nessuno
   dev_dependencies: 15     # gli 11 del template, più vite e sharp (D-006, D-008), due di riserva
   # Il contesto che il modello carica è anch'esso una dimensione che cresce (ICM: "layered context loading").
   always_loaded_lines: 120 # CLAUDE.md: letto a ogni turno
@@ -70,10 +70,10 @@ modules:
       - http POST goatcounter — in uscita, solo il nome della bottiglia aperta
 
   app:
-    purpose: Il punto d'ingresso della pagina — mette insieme catalogo, scena, pergamena e statistiche.
-    surface: createApp(catalogo) → bottiglie, open(nome); main.ts avvia la pagina. Nessun altro modulo lo importa.
-    allowed_deps: [catalog, scene, scroll, stats]
-    reason: [R-001, R-003, R-005, R-012]
+    purpose: Il punto d'ingresso della pagina — mette insieme catalogo, scena, pergamena, statistiche e messaggi.
+    surface: createApp(catalogo, messaggi) → bottiglie (foto + messaggi), open(nome); main.ts avvia la pagina. Nessun altro modulo lo importa.
+    allowed_deps: [catalog, scene, scroll, stats, messages]
+    reason: [R-001, R-003, R-005, R-007, R-008, R-012]
     exposes:
       - http GET /* — le pagine e la grafica statiche, servite da Netlify
 
@@ -85,3 +85,20 @@ modules:
     exposes:
       - stdout — l'esito della pubblicazione e i problemi da correggere
       - file public/catalogo.json — il catalogo validato, letto dalla pagina
+
+  messages:
+    purpose: I messaggi dei visitatori — validazione, selezione delle bottiglie-messaggio in mare, tipo per la scena.
+    surface: validateMessage(input) → messaggio validato o errore; selectMessageBottles(messaggi) → le 10 bottiglie-messaggio; MessageBottle per la scena.
+    allowed_deps: []
+    reason: [R-007, R-008, R-010]
+    exposes:
+      - http POST /api/messaggi — invio messaggio, validato con zod, rate limit per indirizzo
+      - http GET /api/messaggi — legge solo i messaggi approvati (al massimo 10)
+
+  config:
+    purpose: Carica e valida le variabili d'ambiente — l'unico punto dove si legge process.env (D-002).
+    surface: loadEnv() → { databaseUrl } validato con zod.
+    allowed_deps: []
+    reason: [R-007]
+    exposes:
+      - env DATABASE_URL — la chiave di Neon, solo nelle funzioni, mai nella pagina

@@ -18,10 +18,13 @@ Da fare, in ordine:
 4. Pubblicazione con Vite su Netlify; account GoatCounter (la persona).
 5. Le foto vere e le didascalie in `catalogo.yaml` (la persona).
 
-## Fase 2 · I messaggi
-Requisiti previsti (entrano in `intent/REQUIREMENTS.md` quando la fase parte, D-013):
-- R-007 · Lasciare un messaggio: un visitatore scrive un testo (obbligatorio, con lunghezza massima) e, se vuole, un nome.
-- R-008 · Approvazione: un messaggio diventa visibile a tutti solo dopo che la persona l'ha approvato.
-- R-009 · Moderazione: la persona approva o cancella i messaggi in attesa dal telefono, senza toccare file; solo lei può farlo.
-- R-010 · Freno allo spam: i robot vengono scartati; troppi messaggi dalla stessa fonte in poco tempo vengono rifiutati.
+## Fase 2 · I messaggi — in corso
+Requisiti: R-007, R-008, R-009, R-010
+Requisiti entrati in `intent/REQUIREMENTS.md` (D-013).
+Da fare, in ordine:
+1. Moduli `messages` e `config` nella mappa, threat model aggiornato, scenari S-012–S-018 attivi.
+2. Logica pura dei messaggi (validazione, selezione delle bottiglie-messaggio) con i test.
+3. Funzioni Netlify (`POST /api/messaggi`, `GET /api/messaggi`) con validazione zod e rate limit.
+4. Bottiglie-messaggio verdi nella scena.
+5. La persona crea il database Neon, configura `DATABASE_URL` su Netlify.
 Esito: i messaggi approvati galleggiano come bottiglie verdi (D-012); la persona modera dal pannello di Neon (D-010).

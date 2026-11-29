@@ -6,7 +6,8 @@ const GLASSES = ["clear", "amber", "blue"] as const;
 
 export type Bottle =
   | { readonly kind: "photo"; readonly id: string; readonly glass: (typeof GLASSES)[number] }
-  | { readonly kind: "pufferfish"; readonly id: string };
+  | { readonly kind: "pufferfish"; readonly id: string }
+  | { readonly kind: "message"; readonly id: string; readonly text: string; readonly author?: string };
 
 export function createBottles(catalog: Catalog): Bottle[] {
   let glassIndex = 0;
@@ -16,4 +17,15 @@ export function createBottles(catalog: Catalog): Bottle[] {
     glassIndex += 1;
     return { kind: "photo", id: entry.id, glass };
   });
+}
+
+export function createMessageBottles(
+  messages: readonly { readonly id: string; readonly text: string; readonly author?: string }[]
+): Bottle[] {
+  return messages.map((m) => ({
+    kind: "message",
+    id: `msg-${m.id}`,
+    text: m.text,
+    ...(m.author ? { author: m.author } : {}),
+  }));
 }

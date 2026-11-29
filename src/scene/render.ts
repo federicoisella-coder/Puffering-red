@@ -121,15 +121,16 @@ function analyse(base: HTMLImageElement, wavesArt: HTMLImageElement): Sea {
 }
 
 export async function mountScene(canvas: HTMLCanvasElement, bottles: readonly Bottle[], onTap: (id: string) => void): Promise<SceneView> {
-  const [pb, pw, lb, lw, clear, amber, blue, p1, p2, p3, p4, s1, s2, s3] = await Promise.all([
+  const [pb, pw, lb, lw, clear, amber, blue, green, p1, p2, p3, p4, s1, s2, s3] = await Promise.all([
     loadImage("scene-portrait.png"), loadImage("scene-portrait-waves.png"),
     loadImage("scene-landscape.png"), loadImage("scene-landscape-waves.png"),
     loadImage("bottle-clear.png"), loadImage("bottle-amber.png"), loadImage("bottle-blue.png"),
+    loadImage("bottle-green.png"),
     loadImage("pufferfish-1.png"), loadImage("pufferfish-2.png"), loadImage("pufferfish-3.png"), loadImage("pufferfish-4.png"),
     loadImage("sparkle-1.png"), loadImage("sparkle-2.png"), loadImage("sparkle-3.png"),
   ] as const);
   const seas: Record<Variant, Sea> = { portrait: analyse(pb, pw), landscape: analyse(lb, lw) };
-  const glass = { clear, amber, blue };
+  const glass = { clear, amber, blue, green };
   const puffer: Puffer = [p1, p2, p3, p4];
   const sparkles = [s1, s2, s3] as const;
 
@@ -146,7 +147,7 @@ export async function mountScene(canvas: HTMLCanvasElement, bottles: readonly Bo
     const cached = placements.get(variant);
     if (cached !== undefined) return cached;
     const sea = seas[variant];
-    const sizes = bottles.map((b) => (b.kind === "photo" ? glass[b.glass] : p4));
+    const sizes = bottles.map((b) => (b.kind === "photo" ? glass[b.glass] : b.kind === "message" ? green : p4));
     const boxes = placeBottles(sizes, sea.base, sea.water);
     const list = bottles.flatMap((bottle, i) => {
       const box = boxes[i];
@@ -166,8 +167,8 @@ export async function mountScene(canvas: HTMLCanvasElement, bottles: readonly Bo
 
   const drawBottle = ({ bottle, box }: Placed, i: number, t: number, now: number): void => {
     const bob = Math.round(Math.sin(t / 650 + i * 1.3) * 1.2);
-    if (bottle.kind === "photo") {
-      const img = glass[bottle.glass];
+    if (bottle.kind === "photo" || bottle.kind === "message") {
+      const img = bottle.kind === "photo" ? glass[bottle.glass] : green;
       const visible = Math.round(img.height * (1 - SUBMERGED));
       sctx.drawImage(img, 0, 0, img.width, visible, box.x, box.y + bob, img.width, visible);
       sctx.fillStyle = FOAM;

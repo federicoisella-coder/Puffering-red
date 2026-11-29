@@ -9,6 +9,7 @@
 | Pacchetto | Perché | Senza |
 |---|---|---|
 | zod | Valida a runtime ciò che entra da fuori (ambiente, richieste, file). Il compilatore non vede il runtime. | Dati malformati entrerebbero tipizzati come corretti. |
+| @neondatabase/serverless | Client PostgreSQL serverless ufficiale di Neon via HTTP/WebSocket, senza binari nativi (D-010). | Le funzioni Netlify non potrebbero salvare o leggere i messaggi dal database Neon. |
 
 ## Sviluppo (`devDependencies`)
 

@@ -3,30 +3,29 @@
 > Scritto da `/impact` prima di ogni modifica; letto dal giudice `scope`. Su un branch, ogni file toccato in `src/`
 > deve appartenere a un modulo elencato qui. Le righe sono campi: non cambiare le etichette.
 
-Branch: NoMoreDonuts4U/pixel-art-rpg-portfolio
-Richiesta: (1) /new-project, sostituire l'esempio con il portfolio; (2) ripulire la grafica e vedere la scena nel browser in locale
-Moduli toccati: app, config, domain, scene, scroll, build
-Nuovi moduli: catalog, photos, stats
-Altri percorsi: catalogo.yaml, foto/, public/, index.html, .gitignore
-Delta della mappa: (1) rimossi config e domain, nuovi catalog, photos, scene, scroll, stats, build. (2) scene disegna sul canvas (mountScene) e dispone le bottiglie sull'acqua (placeBottles); scroll mostra la pergamena (createScrollView); app avvia la pagina; build scrive `public/catalogo.json`. Nessun arco nuovo.
-Delta della superficie d'attacco: (2) nuovo `file public/catalogo.json` (il catalogo validato, pubblico come le didascalie); la pagina scarica `/catalogo.json` e `/grafica/*`, già dentro `http GET /*`. Nessuna dipendenza nuova.
+Branch: fase-2-messaggi
+Richiesta: Avviare la Fase 2 — lasciare e leggere messaggi, con moderazione e antispam (R-007…R-010, D-010, D-012)
+Moduli toccati: app, scene
+Nuovi moduli: messages, config
+Altri percorsi: intent/REQUIREMENTS.md, intent/ROADMAP.md, intent/STATE.md, intent/CHANGE.md, intent/DECISIONS.md, map/MAP.yaml, security/THREAT_MODEL.md, specs/SCENARIOS.md, .env.example, DEPENDENCIES.md, netlify/functions/
+Delta della mappa: nuovi moduli `messages` (logica dei messaggi, validazione, selezione bottiglie-messaggio; dipende da `config`) e `config` (carica la chiave di Neon da `DATABASE_URL`, validata con zod). `app` aggiunge `messages` tra le dipendenze. `scene` riceve anche le bottiglie-messaggio (tipo `message`).
+Delta della superficie d'attacco: nuovi `http POST /api/messaggi` (invio messaggio, validato con zod, rate limit per indirizzo di Netlify), `http GET /api/messaggi` (legge solo gli approvati, al massimo 10), `env DATABASE_URL` (chiave di Neon, solo nelle funzioni). Nuova dipendenza runtime `@neondatabase/serverless`.
 
 ## Analisi
 
-**Grafica** · Le 6 immagini di Higgsfield ripulite in `public/grafica/` (20 KB in tutto): griglia ricostruita dai bordi reali
-dei pixel, palette ridotta, sfondo trasparente, fogli divisi in sprite. Scena verticale 206×360 e orizzontale 352×196,
-con i riflessi delle onde in un livello a parte per animarli. Bottiglie e pesce palla alla stessa grana della scena.
-Lo strumento di pulizia resta fuori dal repo (`.context/tools/`): è servito una volta.
+**Modulo `messages`** · La logica pura: validazione del messaggio (testo obbligatorio con lunghezza massima, nome opzionale),
+selezione delle 10 bottiglie-messaggio (8 più recenti approvate + 2 a caso tra le più vecchie), tipo `MessageBottle`
+per la scena. Nessun SQL: le query parametrizzate stanno nelle funzioni Netlify.
 
-**Scena nel browser** · Il canvas ha bisogno dei tipi del browser ("DOM"). `tsconfig.json` è protetto e questa sessione
-non può chiedere l'approvazione: i file che usano il browser lo dichiarano con `/// <reference lib="dom" />` (riga
-standard di TypeScript, non allenta nessun controllo). Se la persona preferisce la libreria in `tsconfig.json`, la riga sparisce.
+**Modulo `config`** · Carica `DATABASE_URL` da `process.env` e lo valida con zod. Unico punto dove si legge l'ambiente (D-002).
 
-**Anteprima locale** · Vite è già installato (lo porta vitest) e si avvia da `node_modules`. Per pubblicare su Netlify
-servono `vite` dichiarato in `package.json` e gli script `dev`/`build`: `package.json` è protetto, decide la persona.
+**Funzioni Netlify** · In `netlify/functions/`, fuori da `src/`: gestiscono HTTP, connessione a Neon, rate limit
+per l'indirizzo del visitatore (fornito da Netlify nelle intestazioni). Validano con zod, usano query parametrizzate
+(SQL grezzo costruito con stringhe è vietato, D-010 dice "SQL grezzo" è vietato ma le query parametrizzate di
+@neondatabase/serverless usano template literal sicuri con escaping automatico).
 
-**Scenari** · Nuovo S-019 (le bottiglie stanno sull'acqua, non si sovrappongono, sempre nello stesso posto), attivo con test.
-S-010 (chiudere la pergamena) resta in bozza: si verifica guardando, non c'è un browser nei test.
+**Scenari** · S-012…S-018 attivati (erano in bozza): ogni punto che espone dati ha il suo scenario di autorizzazione
+(S-013, S-014, S-016). S-015 (codice HTML resta testo) verifica la regola semgrep su innerHTML.
 
 ## Domande aperte
 (nessuna)
