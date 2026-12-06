@@ -190,20 +190,90 @@ async function mountScene(canvas, bottles, onTap) {
   let origin = { x: 0, y: 0 };
   let puff;
 
-  const placements = new Map();
-  const placed = (variant) => {
-    const cached = placements.get(variant);
-    if (cached !== undefined) return cached;
+  const MAX_VISIBLE = 18;
+  const TRANSITION_MS = 1200;
+
+  const bottleSize = (b) => (b.kind === "photo" ? glass[b.glass] : b.kind === "message" ? green : p4);
+
+  const findFreeBox = (size, variant, occupied) => {
     const sea = seas[variant];
-    const sizes = bottles.map((b) => (b.kind === "photo" ? glass[b.glass] : b.kind === "message" ? green : p4));
-    const boxes = placeBottles(sizes, sea.base, sea.water);
-    const list = bottles.flatMap((bottle, i) => {
-      const box = boxes[i];
-      return box === undefined ? [] : [{ bottle, box }];
-    });
-    placements.set(variant, list);
-    return list;
+    let onlyWater;
+    for (let i = 0; i < ATTEMPTS; i += 1) {
+      const x = Math.floor(Math.random() * (sea.base.width - size.width + 1));
+      const y = Math.floor(Math.random() * (sea.base.height - size.height + 1));
+      const box = { x, y, width: size.width, height: size.height };
+      if (!onWater(box, sea.water)) continue;
+      onlyWater = onlyWater ?? box;
+      if (!occupied.some((other) => tooClose(other, box))) return box;
+    }
+    return onlyWater ?? { x: 0, y: sea.base.height - size.height, width: size.width, height: size.height };
   };
+
+  const makeSlot = (bottle, now, staggerMs = 0, startState = "emerging") => {
+    const size = bottleSize(bottle);
+    const boxes = {
+      portrait: findFreeBox(size, "portrait", activeSlots.map((s) => s.boxes.portrait)),
+      landscape: findFreeBox(size, "landscape", activeSlots.map((s) => s.boxes.landscape)),
+    };
+    return {
+      bottle,
+      boxes,
+      state: startState,
+      stateStart: now - staggerMs,
+      lifetime: 15000 + Math.random() * 15000,
+      phase: Math.random() * Math.PI * 2,
+    };
+  };
+
+  const activeSlots = [];
+  const pendingSpawns = [];
+  const now0 = performance.now();
+
+  // Always include pufferfish first, then fill up to MAX_VISIBLE with random bottles
+  const pufferBottles = bottles.filter((b) => b.kind === "pufferfish");
+  const otherBottles = bottles.filter((b) => b.kind !== "pufferfish").sort(() => Math.random() - 0.5);
+  const initialPool = [...pufferBottles, ...otherBottles].slice(0, MAX_VISIBLE);
+
+  for (const b of initialPool) {
+    const stagger = b.kind === "pufferfish" ? 0 : Math.random() * 14000;
+    activeSlots.push(makeSlot(b, now0, stagger, "floating"));
+  }
+
+  const updateLifecycle = (now) => {
+    if (bottles.length <= MAX_VISIBLE) return;
+
+    for (let i = activeSlots.length - 1; i >= 0; i -= 1) {
+      const slot = activeSlots[i];
+      if (slot.bottle.kind === "pufferfish") continue;
+      const elapsed = now - slot.stateStart;
+
+      if (slot.state === "emerging" && elapsed >= TRANSITION_MS) {
+        slot.state = "floating";
+        slot.stateStart = now;
+      } else if (slot.state === "floating" && elapsed >= slot.lifetime) {
+        slot.state = "sinking";
+        slot.stateStart = now;
+      } else if (slot.state === "sinking" && elapsed >= TRANSITION_MS) {
+        activeSlots.splice(i, 1);
+        // Desynchronized emergence: random delay between 0.5s and 3.5s
+        pendingSpawns.push(now + 500 + Math.random() * 3000);
+      }
+    }
+
+    for (let i = pendingSpawns.length - 1; i >= 0; i -= 1) {
+      if (now >= pendingSpawns[i]) {
+        pendingSpawns.splice(i, 1);
+        const activeIds = new Set(activeSlots.map((s) => s.bottle.id));
+        const candidates = bottles.filter((b) => !activeIds.has(b.id));
+        if (candidates.length > 0 && activeSlots.length < MAX_VISIBLE) {
+          const next = candidates[Math.floor(Math.random() * candidates.length)];
+          if (next) activeSlots.push(makeSlot(next, now, 0, "emerging"));
+        }
+      }
+    }
+  };
+
+  const placed = (variant) => activeSlots.map((s) => ({ bottle: s.bottle, box: s.boxes[variant], slot: s }));
 
   const pufferImage = (id, now) => {
     if (puff?.id !== id) return p1;
@@ -213,14 +283,24 @@ async function mountScene(canvas, bottles, onTap) {
     return puffer[frame] ?? p1;
   };
 
-  const drawBottle = ({ bottle, box }, i, t, now) => {
-    const bob = Math.round(Math.sin(t / 650 + i * 1.3) * 1.2);
+  const drawBottle = ({ bottle, box, slot }, i, t, now) => {
+    const bob = Math.round(Math.sin(t / 650 + (slot ? slot.phase : i * 1.3)) * 1.2);
+    let factor = 1;
+    if (slot && slot.state === "emerging") {
+      factor = Math.min(1, Math.max(0, (now - slot.stateStart) / TRANSITION_MS));
+    } else if (slot && slot.state === "sinking") {
+      factor = Math.max(0, 1 - (now - slot.stateStart) / TRANSITION_MS);
+    }
+
     if (bottle.kind === "photo" || bottle.kind === "message") {
       const img = bottle.kind === "photo" ? glass[bottle.glass] : green;
-      const visible = Math.round(img.height * (1 - SUBMERGED));
-      sctx.drawImage(img, 0, 0, img.width, visible, box.x, box.y + bob, img.width, visible);
+      const fullVisible = Math.round(img.height * (1 - SUBMERGED));
+      const visible = Math.round(fullVisible * factor);
+      if (visible <= 0) return;
+      const yOffset = fullVisible - visible;
+      sctx.drawImage(img, 0, 0, img.width, visible, box.x, box.y + bob + yOffset, img.width, visible);
       sctx.fillStyle = FOAM;
-      sctx.fillRect(box.x + 2, box.y + bob + visible, img.width - 4, 1);
+      sctx.fillRect(box.x + 2, box.y + bob + yOffset + visible, img.width - 4, 1);
       return;
     }
     const img = pufferImage(bottle.id, now);
@@ -238,6 +318,7 @@ async function mountScene(canvas, bottles, onTap) {
   };
 
   const drawStage = (now) => {
+    updateLifecycle(now);
     const sea = seas[layout.variant];
     const t = still ? 0 : now;
     sctx.drawImage(sea.base, 0, 0);
