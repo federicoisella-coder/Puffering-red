@@ -190,7 +190,7 @@ async function mountScene(canvas, bottles, onTap) {
   let origin = { x: 0, y: 0 };
   let puff;
 
-  const MAX_VISIBLE = 18;
+  const MAX_VISIBLE = 9;
   const TRANSITION_MS = 1200;
 
   const bottleSize = (b) => (b.kind === "photo" ? glass[b.glass] : b.kind === "message" ? green : p4);
@@ -571,20 +571,20 @@ function setupMessageForm(dialog) {
         if (feedback) {
           if (res.ok) {
             feedback.style.color = "#1d6638";
-            feedback.textContent = data.message || "Grazie per il tuo messaggio! Sarà visibile appena approvato.";
+            feedback.textContent = "Thank you for your message! It will appear once approved.";
             form.reset();
             window.setTimeout(() => {
               dialog.close();
             }, 2500);
           } else {
             feedback.style.color = "#a01a1a";
-            feedback.textContent = data.error || "Errore durante l'invio del messaggio.";
+            feedback.textContent = data.error || "Error sending message.";
           }
         }
       } catch {
         if (feedback) {
           feedback.style.color = "#a01a1a";
-          feedback.textContent = "Errore di connessione. Riprova più tardi.";
+          feedback.textContent = "Connection error. Please try again later.";
         }
       }
     });

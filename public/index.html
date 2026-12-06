@@ -247,18 +247,18 @@
   </head>
   <body>
     <canvas id="mare" aria-label="Un molo sul mare con bottiglie che galleggiano: toccane una per aprirla"></canvas>
-    <button id="btn-scrivi" class="pier-action" type="button">Lancia un messaggio ✉</button>
+    <button id="btn-scrivi" class="pier-action" type="button">Message in a bottle ✉</button>
 
     <dialog id="dialog-scrivi" class="msg-dialog">
-      <button id="btn-dialog-close" class="close-btn" type="button" aria-label="Chiudi">×</button>
-      <h3 style="margin: 0;">Lancia un messaggio in mare</h3>
-      <p style="margin: 6px 0 12px; font-size: 13px;">Il tuo messaggio galleggerà in una bottiglia verde una volta approvato.</p>
+      <button id="btn-dialog-close" class="close-btn" type="button" aria-label="Close">×</button>
+      <h3 style="margin: 0;">Cast a message into the sea</h3>
+      <p style="margin: 6px 0 12px; font-size: 13px;">Your message will float in a green bottle once approved.</p>
       <form id="form-messaggio">
-        <label for="msg-testo">Messaggio (massimo 500 caratteri):</label>
-        <textarea id="msg-testo" name="testo" required maxlength="500" placeholder="Scrivi qualcosa..."></textarea>
-        <label for="msg-nome">Il tuo nome (opzionale):</label>
-        <input type="text" id="msg-nome" name="nome" maxlength="50" placeholder="Anonimo" />
-        <button type="submit">Invia al mare</button>
+        <label for="msg-testo">Message (max 500 characters):</label>
+        <textarea id="msg-testo" name="testo" required maxlength="500" placeholder="Write something..."></textarea>
+        <label for="msg-nome">Your name (optional):</label>
+        <input type="text" id="msg-nome" name="nome" maxlength="50" placeholder="Anonymous" />
+        <button type="submit">Send to the sea</button>
       </form>
       <div id="msg-feedback" class="msg-feedback" aria-live="polite"></div>
     </dialog>
