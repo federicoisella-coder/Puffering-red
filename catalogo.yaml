@@ -1,17 +1,130 @@
-# Il catalogo del sito: una voce per ogni bottiglia che galleggia nel mare.
-# Le foto originali vanno nella cartella foto/; online finiscono solo versioni ridotte e senza GPS.
-#
-# Per ogni bottiglia:
-#   foto:        il nome del file in foto/ (lettere, numeri, - e _; finisce in .jpg, .png o .webp)
-#   didascalia:  il testo sulla pergamena (al massimo 500 caratteri)
-#   pesce_palla: true su una sola bottiglia, quella speciale (sulle altre si omette)
-#
-# Esempio (togli il # all'inizio delle righe e metti i tuoi file):
-# bottiglie:
-#   - foto: molo-al-tramonto.jpg
-#     didascalia: Il molo al tramonto, agosto 2026
-#   - foto: barca-rossa.jpg
-#     didascalia: Una barca rossa che non partiva mai
-#     pesce_palla: true
-
-bottiglie: []
+bottiglie:
+  - foto: 2026-01-01-flashbackmono-0.jpg
+    didascalia: ""
+  - foto: 2026-01-02-flashbackclassic-5.jpg
+    didascalia: ""
+  - foto: 2026-02-28-flashbackclassic-11.jpg
+    didascalia: ""
+  - foto: 2026-06-06-flashbackbeta-11.jpg
+    didascalia: "To all the new people and to all my old people, love you like a cowboy loves the sunset and care for you like a samurai cares for honour."
+    pesce_palla: true
+  - foto: 2026-08-12-flashbackdispo-21-1.jpg
+    didascalia: ""
+  - foto: 2026-08-17-flashbackdispo-1.jpg
+    didascalia: ""
+  - foto: 2026-08-18-flashbackdispo-4.jpg
+    didascalia: ""
+  - foto: 2026-08-18-flashbackdispo-7.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-0-2.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-1.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-2-2.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-2.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-22-1.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-23.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-24-1.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-6.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-8-1.jpg
+    didascalia: ""
+  - foto: 2026-11-27-flashbackcine-9-1.jpg
+    didascalia: ""
+  - foto: 2026-12-06-nograinwarmfilm-11.jpg
+    didascalia: ""
+  - foto: 2026-12-06-nograinwarmfilm-8.jpg
+    didascalia: ""
+  - foto: img_5105.png
+    didascalia: ""
+  - foto: img_5136.png
+    didascalia: ""
+  - foto: img_5139.png
+    didascalia: ""
+  - foto: img_5153.png
+    didascalia: ""
+  - foto: img_5197.png
+    didascalia: ""
+  - foto: img_5326.png
+    didascalia: ""
+  - foto: img_5343.png
+    didascalia: ""
+  - foto: img_5344.png
+    didascalia: ""
+  - foto: img_5381.png
+    didascalia: ""
+  - foto: img_5414.png
+    didascalia: ""
+  - foto: img_5415.png
+    didascalia: ""
+  - foto: img_5416.png
+    didascalia: ""
+  - foto: img_5425.png
+    didascalia: ""
+  - foto: img_5435.png
+    didascalia: ""
+  - foto: img_5444.png
+    didascalia: ""
+  - foto: img_5446.png
+    didascalia: ""
+  - foto: img_5453.png
+    didascalia: ""
+  - foto: img_5482.png
+    didascalia: ""
+  - foto: img_5484.png
+    didascalia: ""
+  - foto: img_5487.png
+    didascalia: ""
+  - foto: img_5497.png
+    didascalia: ""
+  - foto: img_5577.png
+    didascalia: ""
+  - foto: img_5602.png
+    didascalia: ""
+  - foto: img_5606.png
+    didascalia: ""
+  - foto: img_5624.png
+    didascalia: ""
+  - foto: img_5795.png
+    didascalia: ""
+  - foto: img_5797.png
+    didascalia: ""
+  - foto: img_5803.png
+    didascalia: ""
+  - foto: img_5826.png
+    didascalia: ""
+  - foto: img_5845.png
+    didascalia: ""
+  - foto: img_5876.png
+    didascalia: ""
+  - foto: img_5884.png
+    didascalia: ""
+  - foto: img_5885.png
+    didascalia: ""
+  - foto: img_5886.png
+    didascalia: ""
+  - foto: img_5887.png
+    didascalia: ""
+  - foto: img_5889.png
+    didascalia: ""
+  - foto: img_5892.png
+    didascalia: ""
+  - foto: img_5904.png
+    didascalia: ""
+  - foto: img_5916.png
+    didascalia: ""
+  - foto: img_5987.png
+    didascalia: ""
+  - foto: img_5994.png
+    didascalia: ""
+  - foto: img_6027.png
+    didascalia: ""
+  - foto: img_6029.png
+    didascalia: ""
+  - foto: img_6050.png
+    didascalia: ""
